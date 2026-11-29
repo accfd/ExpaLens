@@ -45,8 +45,8 @@ export default function Overview({ data, isLoading }) {
   const totalFinished = kpis.total_finished || 0;
 
   // Formula kalkulasi baku: 
-  // 1. Rasio Kelulusan Pasca-Seleksi: (Total Finished / Total Accepted) * 100 (Milestone 2 & 3)
-  const finishRate = totalAccepted > 0 ? (totalFinished / totalAccepted) * 100 : 0;
+  // 1. Rasio Kelulusan Pasca-Kontrak: (Total Finished / Total Approved) * 100
+  const finishRate = totalApproved > 0 ? (totalFinished / totalApproved) * 100 : 0;
   // 2. Rasio Kelulusan Pasca-Keberangkatan: (Total Finished / Total Realized) * 100
   const realizedFinishRate = totalRealized > 0 ? (totalFinished / totalRealized) * 100 : 0;
 
@@ -483,7 +483,7 @@ export default function Overview({ data, isLoading }) {
                 Tingkat Kelulusan Program
               </h3>
               <p className="text-xs text-slate-500 mt-0.5">
-                Rasio penyelesaian program terhadap seluruh peserta yang diterima.
+                Rasio penyelesaian program terhadap seluruh peserta yang telah disetujui kontraknya (Approved).
               </p>
             </div>
 
@@ -529,16 +529,16 @@ export default function Overview({ data, isLoading }) {
                   {formatPercent(finishRate)}
                 </div>
                 <p className="text-[11px] font-medium text-slate-500 mt-0.5">
-                  Tingkat Kelulusan Pasca-Seleksi (Milestone 2 & 3)
+                  Tingkat Kelulusan Pasca-Kontrak (Finished / Approved)
                 </p>
               </div>
 
-              {/* Rincian Dual Indikator: Pasca-Seleksi vs Pasca-Keberangkatan */}
+              {/* Rincian Dual Indikator: Pasca-Kontrak vs Pasca-Keberangkatan */}
               <div className="w-full grid grid-cols-2 gap-2 mt-3 pt-3 border-t border-slate-100">
                 <div className="bg-slate-50 p-2 rounded-lg border border-slate-100 text-left">
-                  <span className="text-[10px] font-semibold text-slate-500 block">Pasca-Seleksi (Accepted)</span>
+                  <span className="text-[10px] font-semibold text-slate-500 block">Pasca-Kontrak (Approved)</span>
                   <div className="text-xs font-black text-slate-900 mt-0.5">{formatPercent(finishRate)}</div>
-                  <span className="text-[9px] text-slate-400 block">{formatNumber(totalFinished)} / {formatNumber(totalAccepted)} Diterima</span>
+                  <span className="text-[9px] text-slate-400 block">{formatNumber(totalFinished)} / {formatNumber(totalApproved)} Disetujui</span>
                 </div>
                 <div className="bg-emerald-50/70 p-2 rounded-lg border border-emerald-100 text-left">
                   <span className="text-[10px] font-semibold text-emerald-700 block">Pasca-Berangkat (Realized)</span>

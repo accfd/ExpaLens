@@ -164,9 +164,9 @@ def get_overview_data(years=None, products=None, statuses=None, regions=None, co
         df_achieve = pd.read_sql_query(text(q_achieve), con=conn, params=params)
         
     kpi_dict = df_kpi.iloc[0].to_dict() if not df_kpi.empty else {}
-    total_acc = kpi_dict.get("total_accepted", 0) or 0
+    total_app = kpi_dict.get("total_approved", 0) or 0
     total_fin = kpi_dict.get("total_finished", 0) or 0
-    finish_rate = round((total_fin / total_acc * 100), 1) if total_acc > 0 else 0.0
+    finish_rate = round((total_fin / total_app * 100), 1) if total_app > 0 else 0.0
     kpi_dict["finish_rate"] = finish_rate
     if kpi_dict.get("avg_days_to_accept") is not None:
         kpi_dict["avg_days_to_accept"] = round(float(kpi_dict["avg_days_to_accept"]), 1)
@@ -472,7 +472,7 @@ def get_destinations_data(years=None, products=None, statuses=None, regions=None
         COALESCE(SUM(f.is_accepted), 0) as accepted,
         COALESCE(SUM(f.is_approved), 0) as approved,
         COALESCE(SUM(f.is_finished), 0) as finished,
-        ROUND((COALESCE(SUM(f.is_finished), 0)::numeric / NULLIF(COALESCE(SUM(f.is_accepted), 0), 0) * 100), 1) as finish_rate
+        ROUND((COALESCE(SUM(f.is_finished), 0)::numeric / NULLIF(COALESCE(SUM(f.is_approved), 0), 0) * 100), 1) as finish_rate
     FROM fact_exchange_application f
     JOIN dim_date d ON f.applied_date_id = d.date_id
     JOIN dim_product p ON f.product_id = p.product_id
@@ -494,7 +494,7 @@ def get_destinations_data(years=None, products=None, statuses=None, regions=None
         COALESCE(SUM(f.is_realized), 0) as realized,
         COALESCE(SUM(f.is_finished), 0) as finished,
         COALESCE(SUM(f.is_rejected), 0) as rejected,
-        ROUND((COALESCE(SUM(f.is_finished), 0)::numeric / NULLIF(COALESCE(SUM(f.is_accepted), 0), 0) * 100), 1) as finish_rate,
+        ROUND((COALESCE(SUM(f.is_finished), 0)::numeric / NULLIF(COALESCE(SUM(f.is_approved), 0), 0) * 100), 1) as finish_rate,
         ROUND((COALESCE(SUM(f.is_rejected), 0)::numeric / NULLIF(COUNT(f.apl_id), 0) * 100), 1) as rejection_rate
     FROM fact_exchange_application f
     JOIN dim_date d ON f.applied_date_id = d.date_id

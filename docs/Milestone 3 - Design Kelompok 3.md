@@ -148,7 +148,7 @@ Pada perancangan ini, *grain* ditetapkan pada tingkat transaksi individual, yait
 | 1 | Informasi total jumlah aplikasi keseluruhan dan perbandingan pertumbuhan tahunan (*Year-over-Year* / YoY) | ✓ | ✓ | | | | ✓ |
 | 2 | Informasi distribusi jumlah peserta pada setiap tahapan seleksi (*customer funnel*) | ✓ | ✓ | | ✓ | | |
 | 3 | Informasi perbandingan pencapaian tahapan seleksi berdasarkan jenis program pertukaran (GV, GTa, GTe) | ✓ | ✓ | | ✓ | | |
-| 4 | Informasi persentase keberhasilan penyelesaian program (*Finish Rate*) | ✓ | ✓ | | ✓ | | |
+| 4 | Informasi persentase keberhasilan penyelesaian program berdasarkan peserta yang disetujui kontraknya (*Finish Rate = Finished ÷ Approved*) | ✓ | ✓ | | ✓ | | |
 | 5 | Penyaringan dinamis (*dynamic filtering*) berdasarkan waktu, program, kawasan, negara tujuan, komite lokal tujuan, dan status | ✓ | ✓ | ✓ | ✓ | | ✓ |
 | 6 | Informasi perkembangan jumlah pendaftaran peserta setiap bulan (*Monthly Application Growth*) | | | | | | ✓ |
 | 7 | Informasi perubahan komposisi status utama (*Accepted*, *Finished*, *Rejected*) setiap bulan | | | | ✓ | | ✓ |

@@ -358,7 +358,7 @@ export default function Destinations({ data, isLoading }) {
                 <th className="py-3 px-2.5 text-right">Finished</th>
                 <th className="py-3 px-2.5 text-right">Rejected</th>
                 <th className="py-3 px-2.5 text-center" title="Persentase penolakan terhadap total pendaftar (Rejected / Applied)">% Ditolak</th>
-                <th className="py-3 px-2.5 text-center" title="Tingkat kelulusan pasca-seleksi (Finished / Accepted)">Finish Rate</th>
+                <th className="py-3 px-2.5 text-center" title="Tingkat kelulusan pasca-kontrak (Finished / Approved)">Finish Rate</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-100">
