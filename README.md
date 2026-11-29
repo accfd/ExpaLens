@@ -22,7 +22,6 @@ ExpaLens/
 ├── README.md                          # Panduan Resmi & Dokumentasi Arsitektur Sistem
 ├── Logo.jpeg                          # Aset Logo Resmi AIESEC in Universitas Andalas
 ├── requirements.txt                   # Dependensi Pustaka Python Backend
-├── run_app.bat                        # Skrip Otomatis Menjalankan Backend & Frontend
 ├── .env.example                       # Templat Konfigurasi Variabel Lingkungan
 ├── .env                               # Konfigurasi Lingkungan Lokal (Database)
 ├── .gitignore                         # Pengabaian Berkas Cache & Node Modules
@@ -116,46 +115,25 @@ ExpaLens/
 
 ---
 
-### 3. Setup & Menjalankan Backend (FastAPI)
-Buka terminal baru di folder utama proyek:
-```powershell
-# Buat dan aktifkan virtual environment (opsional/disarankan)
-python -m venv venv
-.\venv\Scripts\Activate.ps1
+### 3. Cara Menjalankan Aplikasi Secara Manual
 
-# Pasang pustaka dependensi Python
-pip install -r requirements.txt
+Untuk menjalankan sistem secara stabil, buka **dua jendela terminal** terpisah di folder proyek ExpaLens:
 
-# Jalankan server backend FastAPI
-uvicorn backend.main:app --reload --host 0.0.0.0 --port 8000
-```
-Dokumentasi interaktif Swagger UI otomatis dapat diakses di: `http://localhost:8000/docs`.
+#### Terminal 1: Menjalankan Backend (FastAPI)
+Buka terminal pertama di root folder ExpaLens, lalu jalankan baris perintah berikut:
+`powershell
+uvicorn backend.main:app --reload --port 8000
+`
+> Server REST API aktif di: http://127.0.0.1:8000 (Swagger UI: http://127.0.0.1:8000/docs)
 
----
-
-### 4. Setup & Menjalankan Frontend (React + Vite PWA)
-Buka terminal baru di folder `frontend/`:
-```powershell
-cd frontend
-
-# Pasang dependensi npm
-npm install
-
-# Jalankan server pengembang Vite
-npm run dev
-```
-Aplikasi web analitik ExpaLens dapat diakses melalui peramban di: `http://localhost:5173`.
+#### Terminal 2: Menjalankan Frontend (React + Vite)
+Buka terminal kedua di root folder ExpaLens, lalu jalankan satu baris perintah berikut:
+`powershell
+cd frontend; npm run dev
+`
+> Dashboard interaktif langsung dapat diakses di peramban melalui: **http://localhost:5173**
 
 ---
-
-### 5. Cara Cepat: Menjalankan Sekaligus via Batch Script
-Anda dapat langsung menjalankan seluruh sistem (backend dan frontend secara bersamaan) dengan mengklik ganda berkas `run_app.bat` atau mengeksekusinya via terminal:
-```powershell
-.\run_app.bat
-```
-
----
-
 ## 5 Modul Analitik Eksekutif
 
 1. **Ringkasan Utama (Overview):**
