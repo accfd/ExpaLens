@@ -24,14 +24,15 @@ def get_db_engine():
         db_url = f"postgresql+psycopg2://{DB_USER}@{DB_HOST}:{DB_PORT}/{DB_NAME}"
     return create_engine(db_url, pool_pre_ping=True)
 
-def _build_filter_clause(years=None, products=None, statuses=None, regions=None, countries=None, host_lcs=None, exclude_zero_year=False):
+def _build_filter_clause(years=None, products=None, statuses=None, regions=None, countries=None, host_lcs=None, exclude_zero_year=True):
     conditions = []
     params = {}
     ALL_YEARS = {2021, 2022, 2023, 2024, 2025}
     
     if exclude_zero_year:
-        conditions.append("d.year BETWEEN 2021 AND 2025")
-        if years and set(years) != ALL_YEARS:
+        if not years or set(years) == ALL_YEARS:
+            conditions.append("d.year BETWEEN 2021 AND 2025")
+        else:
             placeholders = [f":y_{i}" for i in range(len(years))]
             conditions.append(f"d.year IN ({', '.join(placeholders)})")
             for i, y in enumerate(years):

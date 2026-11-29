@@ -7,8 +7,8 @@ import {
   Users
 } from 'lucide-react';
 import {
-  AreaChart,
-  Area,
+  LineChart,
+  Line,
   BarChart,
   Bar,
   XAxis,
@@ -256,7 +256,7 @@ export default function ApplicationTrends({ data, isLoading }) {
 
         <div className="h-64 sm:h-72 w-full mt-3">
           <ResponsiveContainer width="100%" height="100%">
-            <AreaChart data={statusDynamics} margin={{ top: 10, right: 15, left: -5, bottom: 0 }}>
+            <LineChart data={statusDynamics} margin={{ top: 15, right: 20, left: 0, bottom: 0 }}>
               <CartesianGrid strokeDasharray="3 3" stroke="#F1F5F9" vertical={false} />
               <XAxis
                 dataKey="year_month"
@@ -280,37 +280,37 @@ export default function ApplicationTrends({ data, isLoading }) {
                 }}
               />
               <Legend wrapperStyle={{ fontSize: '11px', paddingTop: '8px' }} />
-              {/* Lapisan 1: Rejected di dasar */}
-              <Area
+              {/* Garis 1: Rejected (Ditolak) */}
+              <Line
                 type="monotone"
                 dataKey="rejected"
                 name="Ditolak (Rejected)"
-                stackId="1"
                 stroke="#F43F5E"
-                strokeWidth={1.5}
-                fill="#FECDD3"
+                strokeWidth={2.5}
+                dot={{ r: 1.5, fill: '#F43F5E' }}
+                activeDot={{ r: 5, fill: '#BE123C' }}
               />
-              {/* Lapisan 2: Accepted di tengah */}
-              <Area
+              {/* Garis 2: Accepted (Diterima) */}
+              <Line
                 type="monotone"
                 dataKey="accepted"
                 name="Diterima (Accepted)"
-                stackId="1"
                 stroke="#037EF3"
-                strokeWidth={1.5}
-                fill="#BFDBFE"
+                strokeWidth={2.5}
+                dot={{ r: 1.5, fill: '#037EF3' }}
+                activeDot={{ r: 5, fill: '#0A2540' }}
               />
-              {/* Lapisan 3: Finished teratas */}
-              <Area
+              {/* Garis 3: Finished (Selesai) */}
+              <Line
                 type="monotone"
                 dataKey="finished"
                 name="Selesai (Finished)"
-                stackId="1"
                 stroke="#10B981"
-                strokeWidth={1.5}
-                fill="#A7F3D0"
+                strokeWidth={2.5}
+                dot={{ r: 1.5, fill: '#10B981' }}
+                activeDot={{ r: 5, fill: '#047857' }}
               />
-            </AreaChart>
+            </LineChart>
           </ResponsiveContainer>
         </div>
 
