@@ -16,7 +16,7 @@ Tahap ini mengimplementasikan rancangan *Business Intelligence* (BI) dari dokume
 
 ### 4.4.1 Infrastruktur Teknis
 
-Subbab ini menjelaskan arsitektur teknis yang digunakan untuk membangun dan menjalankan sistem BI ExpaLens, mulai dari perangkat keras, perangkat lunak sistem, *tools* pengolahan data, hingga tumpukan teknologi antarmuka dasbor.
+Implementasi sistem *Business Intelligence* (BI) ExpaLens didukung oleh arsitektur lokal yang mencakup perangkat keras pengembang, perangkat lunak sistem dan basis data, lingkungan pengolahan ETL, serta layanan antarmuka dasbor.
 
 #### 1. Spesifikasi Perangkat Keras
 Seluruh proses pengembangan, pengolahan data mentah (*batch ETL*), penyimpanan basis data lokal, serta pengujian server *backend* dan *frontend* dijalankan pada perangkat komputer pengembang dengan spesifikasi yang dirangkum pada Tabel 4.1.
