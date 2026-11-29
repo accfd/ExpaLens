@@ -69,19 +69,21 @@ Jumlah Halaman	: 20
 
 [Tabel 4.6. Struktur Detail Tabel Dimensi dim\_product	10](#tabel-4.6.-struktur-detail-tabel-dimensi-dim_product)
 
-[Tabel 4.7. Struktur Detail Tabel Dimensi dim\_rejection\_reason	10](#tabel-4.7.-struktur-detail-tabel-dimensi-dim_rejection_reason)
+[Tabel 4.7. Struktur Detail Tabel Dimensi dim\_host	10](#tabel-4.7.-struktur-detail-tabel-dimensi-dim_host)
 
-[Tabel 4.8. Struktur Detail Tabel Dimensi dim\_host	11](#tabel-4.8.-struktur-detail-tabel-dimensi-dim_host)
+[Tabel 4.8. Struktur Detail Tabel Dimensi dim\_status	11](#tabel-4.8.-struktur-detail-tabel-dimensi-dim_status)
 
-[Tabel 4.9. Struktur Detail Tabel Dimensi dim\_date	11](#tabel-4.9.-struktur-detail-tabel-dimensi-dim_date)
+[Tabel 4.9. Struktur Detail Tabel Dimensi dim\_rejection\_reason	11](#tabel-4.9.-struktur-detail-tabel-dimensi-dim_rejection_reason)
 
-[Tabel 4.10. Struktur Atribut Tabel Fakta fact\_exchange\_application	12](#tabel-4.10.-struktur-atribut-tabel-fakta-fact_exchange_application)
+[Tabel 4.10. Struktur Detail Tabel Dimensi dim\_date	12](#tabel-4.10.-struktur-detail-tabel-dimensi-dim_date)
 
-[Tabel 4.11. Identifikasi Kolom Wajib Tahap Extract	16](#tabel-4.11.-identifikasi-kolom-wajib-tahap-extract)
+[Tabel 4.11. Struktur Atribut Tabel Fakta fact\_exchange\_application	13](#tabel-4.11.-struktur-atribut-tabel-fakta-fact_exchange_application)
 
-[Tabel 4.12. Rincian Aturan Proses Transformasi Data	16](#tabel-4.12.-rincian-aturan-proses-transformasi-data)
+[Tabel 4.12. Identifikasi Kolom Wajib Tahap Extract	16](#tabel-4.12.-identifikasi-kolom-wajib-tahap-extract)
 
-[Tabel 4.13. Formula Perhitungan Kolom Durasi Tahapan (days\_to\_\*)	18](#tabel-4.13.-formula-perhitungan-kolom-durasi-tahapan-\(days_to_*\))
+[Tabel 4.13. Rincian Aturan Proses Transformasi Data	17](#tabel-4.13.-rincian-aturan-proses-transformasi-data)
+
+[Tabel 4.14. Formula Perhitungan Kolom Durasi Tahapan (days\_to\_\*)	18](#tabel-4.14.-formula-perhitungan-kolom-durasi-tahapan-(days_to_*))
 
 # **DAFTAR GAMBAR** {#daftar-gambar}
 
@@ -125,220 +127,220 @@ Penyimpanan data analitik terpusat (*Data Mart*) diimplementasikan menggunakan s
 
 ### **4.4.2 Perancangan Data Warehouse / Data Mart** {#4.4.2-perancangan-data-warehouse-/-data-mart}
 
-Pada tahap ini dilakukan perancangan data warehouse/data mart menggunakan pendekatan Ralph Kimball dengan metode dimensional modeling. Tahapan ini digunakan untuk menentukan tabel fakta dan tabel dimensi yang mendukung kebutuhan analisis dan dashboard BI.
+Pada tahap ini dilakukan perancangan *Data Mart* menggunakan pendekatan Ralph Kimball dengan metode *dimensional modeling*. Perancangan ini menentukan struktur tabel fakta dan tabel dimensi yang sesuai dengan kebutuhan analisis bisnis dan dasbor *Business Intelligence* (BI) ExpaLens.
 
 #### **4.4.2.1 Pemilihan Proses** {#4.4.2.1-pemilihan-proses}
 
-Tahap pertama dalam perancangan Data Mart menggunakan pendekatan Ralph Kimball adalah menentukan proses bisnis organisasi yang menjadi fokus analisis. Berdasarkan hasil analisis kebutuhan informasi pada tahap Business Analysis sebelumnya, proses bisnis yang dipilih adalah aktivitas pendaftaran peserta pertukaran internasional (Exchange Participants Application) pada Departemen Outgoing Exchange AIESEC in Universitas Andalas.
+Tahap pertama dalam pendekatan Ralph Kimball adalah menentukan proses bisnis organisasi yang menjadi fokus analisis. Berdasarkan hasil *Business Analysis* sebelumnya, proses bisnis yang dipilih adalah aktivitas pendaftaran peserta pertukaran internasional (*Exchange Participants Application*) pada Departemen *Outgoing Exchange* AIESEC in Universitas Andalas.
 
-Proses bisnis tersebut dipilih karena seluruh kebutuhan evaluasi kinerja operasional departemen bersumber dari data siklus pendaftaran peserta, mulai dari tahap pengajuan aplikasi (*Applied*), penerimaan seleksi (*Accepted*), persetujuan dokumen (*Approved*), keberangkatan dan pelaksanaan proyek (*Realized*), penyelesaian program (*Finished*), hingga penolakan aplikasi (*Rejected*). Selain mencatat status tahapan seleksi, proses bisnis ini juga merekam jenis program pertukaran yang diikuti (*Global Volunteer, Global Talent,* dan *Global Teacher*), negara serta komite lokal tujuan (Host MC dan Host LC), durasi waktu pemrosesan antartahapan, serta alasan penolakan peserta.
+Proses bisnis ini dipilih karena seluruh indikator kinerja departemen berasal dari siklus pendaftaran peserta. Siklus tersebut meliputi tahap pengajuan aplikasi (*Applied*), penerimaan seleksi (*Accepted*), persetujuan dokumen (*Approved*), keberangkatan (*Realized*), penyelesaian program (*Finished*), serta penolakan (*Rejected*). Selain merekam tahapan seleksi, proses ini juga mencatat lini program pertukaran (*Global Volunteer*, *Global Talent*, dan *Global Teacher*), komite lokal serta negara tujuan (*Host LC* dan *Host MC*), durasi waktu pemrosesan antartahapan, dan alasan penolakan peserta.
 
 #### **4.4.2.2 Penentuan Grain Data** {#4.4.2.2-penentuan-grain-data}
 
-Setelah menetapkan proses bisnis utama, langkah berikutnya adalah menentukan *grain* atau tingkat detail data yang akan direpresentasikan oleh setiap baris pada tabel fakta. Penentuan *grain* sangat penting agar seluruh metrik pengukuran yang dihasilkan memiliki tingkat rincian yang seragam dan akurat saat diagregasi pada dasbor analitik berbasis Streamlit.
+Langkah berikutnya adalah menentukan *grain*, yaitu tingkat rincian data yang diwakili oleh setiap baris pada tabel fakta. Penentuan *grain* memastikan setiap perhitungan agregasi pada dasbor BI memiliki tingkat detail yang seragam.
 
-Pada perancangan Data Mart ini, *grain* ditetapkan pada tingkat transaksi individual, yaitu satu baris rekaman transaksi pendaftaran peserta (*one application record*) yang diidentifikasi secara unik melalui atribut apl\_id. Dengan penetapan *grain* tersebut, setiap baris pada tabel fakta merepresentasikan **satu aktivitas pendaftaran seorang peserta pada satu jenis program pertukaran dan satu universitas atau komite lokal mitra tujuan tertentu**. Pemetaan hubungan antara kebutuhan informasi analitik berdasarkan *grain* pendaftaran dengan tabel-tabel dimensi yang terlibat disajikan pada Tabel 4.3.
+Pada perancangan ini, *grain* ditetapkan pada tingkat transaksi individual, yaitu satu baris rekaman transaksi pendaftaran peserta (*one application record*) yang diidentifikasi oleh atribut `apl_id`. Setiap baris pada tabel fakta merepresentasikan satu aktivitas pendaftaran dari seorang peserta ke satu program pertukaran dan satu komite lokal mitra tujuan pada tanggal pendaftaran tertentu. Pemetaan hubungan antara kebutuhan informasi analitik dengan enam tabel dimensi yang terlibat disajikan pada Tabel 4.3.
 
 ##### **Tabel 4.3. Pemetaan Grain Data terhadap Dimensi** {#tabel-4.3.-pemetaan-grain-data-terhadap-dimensi}
 
-| No | Kebutuhan Informasi Analitik (Berdasarkan Grain Aplikasi) | Product | Rejection | Participant | Host | Date |
-| :---: | ----- | :---: | :---: | :---: | :---: | :---: |
-| 1 | Informasi total jumlah aplikasi keseluruhan dan perbandingan pertumbuhan tahunan (Year-over-Year / YoY) | ✓ |  | ✓ |  | ✓ |
-| 2 | Informasi distribusi jumlah peserta pada setiap tahapan seleksi (*customer funnel*) | ✓ |  | ✓ |  |  |
-| 3 | Informasi perbandingan pencapaian tahapan seleksi berdasarkan jenis program pertukaran (GV, GTa, GTe) | ✓ |  | ✓ |  |  |
-| 4 | Informasi persentase keberhasilan penyelesaian program berdasarkan jumlah peserta yang telah diterima (Finish Rate) | ✓ |  | ✓ |  |  |
-| 5 | Penyaringan dinamis (*dynamic filtering*) berdasarkan waktu, program, negara tujuan, kampus atau komite lokal tujuan, dan status pendaftaran | ✓ |  | ✓ | ✓ | ✓ |
-| 6 | Informasi perkembangan jumlah pendaftaran peserta setiap bulan (Monthly Application Growth) |  |  |  |  | ✓ |
-| 7 | Informasi perubahan komposisi status utama (Accepted, Finished, Rejected) setiap bulan |  |  |  |  | ✓ |
-| 8 | Informasi perbandingan pertumbuhan jumlah pendaftaran setiap program dari tahun ke tahun | ✓ |  |  |  | ✓ |
-| 9 | Pola kenaikan dan penurunan aktivitas pendaftaran berdasarkan bulan dan tahun (Seasonality Heatmap) | ✓ |  |  |  | ✓ |
-| 10 | Informasi perbandingan metode pelaksanaan program (Semi-Remote dan On-site) serta tipe durasi (Short-term dan Long-term) | ✓ |  |  |  |  |
-| 11 | Informasi persentase perpindahan peserta antartahapan seleksi (Funnel Conversion Rate) |  |  |  |  | ✓ |
-| 12 | Informasi rata-rata waktu pemrosesan (Average Process Time) pada setiap tahapan seleksi berdasarkan jenis program | ✓ |  |  |  |  |
-| 13 | Informasi perbandingan tahapan terjadinya penolakan peserta berdasarkan jenis program (Rejection Stage Analysis) | ✓ | ✓ |  |  |  |
-| 14 | Informasi perbandingan kecepatan proses seleksi antarnegara tujuan dan hubungannya dengan volume pendaftaran |  |  |  | ✓ |  |
-| 15 | Informasi persebaran geografis jumlah pendaftaran peserta berdasarkan negara tujuan (Host MC) di berbagai wilayah dunia |  |  |  | ✓ |  |
-| 16 | Informasi peringkat negara tujuan dan rincian performa kampus atau komite lokal tujuan (Host LC Drill-down) |  |  |  | ✓ |  |
-| 17 | Informasi distribusi dan peringkat alasan penolakan peserta terbanyak (Top Rejection Reasons) |  | ✓ |  |  |  |
-| 18 | Informasi perbandingan alasan penolakan berdasarkan jenis program dan perkembangan penolakan dari waktu ke waktu | ✓ | ✓ |  |  | ✓ |
-| 19 | Informasi rekomendasi tindakan perbaikan berdasarkan alasan penolakan yang paling dominan (Recommended Action) |  | ✓ |  |  |  |
+| No | Kebutuhan Informasi Analitik (Berdasarkan Grain Aplikasi) | Participant | Product | Host | Status | Rejection | Date |
+| :---: | :--- | :---: | :---: | :---: | :---: | :---: | :---: |
+| 1 | Informasi total jumlah aplikasi keseluruhan dan perbandingan pertumbuhan tahunan (*Year-over-Year* / YoY) | ✓ | ✓ | | | | ✓ |
+| 2 | Informasi distribusi jumlah peserta pada setiap tahapan seleksi (*customer funnel*) | ✓ | ✓ | | ✓ | | |
+| 3 | Informasi perbandingan pencapaian tahapan seleksi berdasarkan jenis program pertukaran (GV, GTa, GTe) | ✓ | ✓ | | ✓ | | |
+| 4 | Informasi persentase keberhasilan penyelesaian program (*Finish Rate*) | ✓ | ✓ | | ✓ | | |
+| 5 | Penyaringan dinamis (*dynamic filtering*) berdasarkan waktu, program, kawasan, negara tujuan, komite lokal tujuan, dan status | ✓ | ✓ | ✓ | ✓ | | ✓ |
+| 6 | Informasi perkembangan jumlah pendaftaran peserta setiap bulan (*Monthly Application Growth*) | | | | | | ✓ |
+| 7 | Informasi perubahan komposisi status utama (*Accepted*, *Finished*, *Rejected*) setiap bulan | | | | ✓ | | ✓ |
+| 8 | Informasi perbandingan pertumbuhan jumlah pendaftaran setiap program dari tahun ke tahun | | ✓ | | | | ✓ |
+| 9 | Pola kenaikan dan penurunan aktivitas pendaftaran berdasarkan bulan dan tahun (*Seasonality Heatmap*) | | ✓ | | | | ✓ |
+| 10 | Informasi perbandingan tipe durasi program (*Short-term* dan *Long-term*) | | ✓ | | | | |
+| 11 | Informasi persentase perpindahan peserta antartahapan seleksi (*Funnel Conversion Rate*) | | | | ✓ | | ✓ |
+| 12 | Informasi rata-rata waktu pemrosesan (*Average Process Time*) pada setiap tahapan seleksi berdasarkan jenis program | | ✓ | | | | |
+| 13 | Informasi perbandingan tahapan terjadinya penolakan peserta berdasarkan jenis program (*Rejection Stage Analysis*) | | ✓ | | ✓ | ✓ | |
+| 14 | Informasi perbandingan kecepatan proses seleksi antarnegara tujuan dan hubungannya dengan volume pendaftaran | | | ✓ | | | |
+| 15 | Informasi persebaran geografis jumlah pendaftaran peserta berdasarkan negara tujuan (*Host MC*) di berbagai wilayah dunia | | | ✓ | | | |
+| 16 | Informasi peringkat negara tujuan dan rincian performa komite lokal tujuan (*Host LC Drill-down*) | | | ✓ | | | |
+| 17 | Informasi distribusi dan peringkat alasan penolakan peserta terbanyak (*Top Rejection Reasons*) | | | | | ✓ | |
+| 18 | Informasi perbandingan alasan penolakan berdasarkan jenis program dan perkembangan penolakan dari waktu ke waktu | | ✓ | | | ✓ | ✓ |
+| 19 | Informasi rekomendasi tindakan perbaikan berdasarkan alasan penolakan yang paling dominan (*Recommended Action*) | | | | | ✓ | |
 
 #### **4.4.2.3 Pemilihan Tabel Dimensi** {#4.4.2.3-pemilihan-tabel-dimensi}
 
-Tabel dimensi berfungsi menyimpan atribut-atribut deskriptif yang memberikan konteks terhadap nilai numerik pada tabel fakta, sekaligus menjadi dasar pengelompokan (grouping) dan penyaringan (filtering) pada dasbor interaktif Streamlit. Berdasarkan matriks kebutuhan analitik pada Tabel 4.3, dirancang lima tabel dimensi utama yang dirangkum pada Tabel 4.4.
+Tabel dimensi menyimpan atribut deskriptif yang memberikan konteks terhadap nilai pengukuran numerik pada tabel fakta. Tabel-tabel ini juga digunakan sebagai dasar pengelompokan (*grouping*) dan penyaringan (*filtering*) pada kueri analitik dasbor.
+
+Sesuai kaidah pemodelan dimensional Ralph Kimball, setiap tabel dimensi menggunakan kunci utama pengganti bertipe bilangan bulat (*surrogate key*), kecuali `dim_participant` yang menggunakan identitas unik akun peserta terenkripsi (`ep_id`). Penggunaan *surrogate key* pada `dim_host`, `dim_product`, `dim_status`, dan `dim_rejection_reason` mencegah ketergantungan relasi pada teks mentah yang rentan mengalami duplikasi. Berdasarkan pemetaan pada Tabel 4.3, dirancang enam tabel dimensi utama yang dirangkum pada Tabel 4.4.
 
 ##### **Tabel 4.4. Identifikasi Tabel Dimensi** {#tabel-4.4.-identifikasi-tabel-dimensi}
 
 | No | Nama Tabel Dimensi | Keterangan Fungsi Analitik |
-| :---- | :---- | :---- |
-| 1 | dim\_participant | Menyimpan informasi identitas dan asal wilayah peserta pertukaran (*Exchange Participants*), meliputi ID peserta, universitas asal (*Home LC*), negara asal (*Home MC*), dan kawasan asal (*Home Region*). |
-| 2 | dim\_product | Menyimpan informasi karakteristik jenis program pertukaran yang diikuti, yaitu *Global Volunteer* (GV), *Global Talent* (GTa), dan *Global Teacher* (GTe), beserta tipe durasi dan metode pelaksanaannya. |
-| 3 | dim\_rejection\_reason | Menyimpan daftar kategori alasan penolakan aplikasi yang terjadi selama proses seleksi maupun pengurusan dokumen pertukaran. |
-| 4 | dim\_host | Menyimpan informasi lokasi mitra tujuan pertukaran, meliputi komite lokal/universitas tujuan (*Host LC*), negara tujuan (*Host MC*), dan kawasan tujuan (*Host Region*). |
-| 5 | dim\_date | Menyimpan atribut dimensi waktu yang diturunkan dari penanggalan kalender, seperti hari, minggu, bulan, kuartal, tahun, nama bulan, dan penanda akhir pekan. |
+| :---: | :--- | :--- |
+| 1 | dim\_participant | Menyimpan identitas unik dan asal wilayah peserta pertukaran (*Exchange Participants*) dari Universitas Andalas. |
+| 2 | dim\_product | Menyimpan karakteristik lini program pertukaran (GTa, GTe, GV) beserta klasifikasi durasi pelaksanaannya. |
+| 3 | dim\_host | Menyimpan informasi geografis dan kelembagaan mitra tujuan luar negeri (*Host LC*, *Host MC*, dan *Host Region*). |
+| 4 | dim\_status | Menyimpan daftar kategori status akhir aplikasi peserta untuk kebutuhan penyaringan dan pengelompokan status. |
+| 5 | dim\_rejection\_reason | Menyimpan daftar kategori alasan penolakan aplikasi selama tahapan seleksi maupun persiapan keberangkatan. |
+| 6 | dim\_date | Menyimpan atribut kalender lengkap periode 2020–2026 untuk analisis deret waktu dan pola musiman. |
 
-Selanjutnya dilakukan penyempurnaan struktur atribut dan penetapan tipe data untuk masing-masing tabel dimensi yang dirinci pada Tabel 4.5 hingga Tabel 4.9.
+Struktur rinci atribut untuk keenam tabel dimensi disajikan pada Tabel 4.5 hingga Tabel 4.10.
 
 ##### **Tabel 4.5. Struktur Detail Tabel Dimensi dim\_participant** {#tabel-4.5.-struktur-detail-tabel-dimensi-dim_participant}
 
 | Nama Atribut | Jenis Key | Tipe Data | Keterangan |
-| :---- | :---- | :---- | :---- |
-| ep\_id | Primary Key (PK) | VARCHAR(64) | Identitas unik setiap pendaftar (*Exchange Participant*). |
-| home\_lc | Atribut | VARCHAR(100) | Mengidentifikasi komite lokal/universitas asal peserta (UNAND). |
-| home\_mc | Atribut | VARCHAR(100) | Mengidentifikasi negara asal peserta (Indonesia). |
-| home\_region | Atribut | VARCHAR(100) | Mengidentifikasi kawasan/benua asal peserta (Asia Pacific). |
+| :--- | :--- | :--- | :--- |
+| ep\_id | Primary Key (PK) | VARCHAR(64) | Identitas unik akun setiap pendaftar (*Exchange Participant*). |
+| home\_lc | Atribut | VARCHAR(100) | Komite lokal asal peserta (UNAND). |
+| home\_mc | Atribut | VARCHAR(100) | Negara asal peserta (Indonesia). |
+| home\_region | Atribut | VARCHAR(100) | Kawasan asal peserta (Asia Pacific). |
 
 ##### **Tabel 4.6. Struktur Detail Tabel Dimensi dim\_product** {#tabel-4.6.-struktur-detail-tabel-dimensi-dim_product}
 
 | Nama Atribut | Jenis Key | Tipe Data | Keterangan |
-| :---- | :---- | :---- | :---- |
-| product | Primary Key (PK) | VARCHAR(50) | Kode jenis program pertukaran (GV (New), GTa, GTe). |
-| duration\_type | Atribut | VARCHAR(50) | Mengidentifikasi kategori durasi program (*Short-term* atau *Long-term*). |
-| is\_remote | Atribut | BOOLEAN | Mengidentifikasi metode pelaksanaan program (True \= Semi-Remote, False \= On-site). |
+| :--- | :--- | :--- | :--- |
+| product\_id | Primary Key (PK) | INTEGER | *Surrogate key* unik untuk setiap lini program pertukaran. |
+| product\_name | Atribut | VARCHAR(50) | Nama program pertukaran resmi (GTa, GTe, GV (New)). |
+| duration\_type | Atribut | VARCHAR(50) | Kategori durasi pelaksanaan program (*Short-term* untuk GV, *Long-term* untuk GTa dan GTe). |
 
-##### **Tabel 4.7. Struktur Detail Tabel Dimensi dim\_rejection\_reason** {#tabel-4.7.-struktur-detail-tabel-dimensi-dim_rejection_reason}
-
-| Nama Atribut | Jenis Key | Tipe Data | Keterangan |
-| :---- | :---- | :---- | :---- |
-| reason\_id | Primary Key (PK) | SERIAL | *Surrogate key* numerik sebagai identitas unik setiap kategori alasan penolakan. |
-| reason\_text | Atribut | VARCHAR(200) | Deskripsi teks alasan penolakan aplikasi (termasuk kategori 'Not Rejected' bagi aplikasi yang tidak ditolak). |
-
-##### **Tabel 4.8. Struktur Detail Tabel Dimensi dim\_host** {#tabel-4.8.-struktur-detail-tabel-dimensi-dim_host}
+##### **Tabel 4.7. Struktur Detail Tabel Dimensi dim\_host** {#tabel-4.7.-struktur-detail-tabel-dimensi-dim_host}
 
 | Nama Atribut | Jenis Key | Tipe Data | Keterangan |
-| :---- | :---- | :---- | :---- |
-| host\_lc | Primary Key (PK) | VARCHAR(200) | Identitas komite lokal atau universitas mitra tujuan penyelenggara program. |
-| host\_mc | Atribut | VARCHAR(100) | Mengidentifikasi negara tujuan pelaksanaan program pertukaran. |
-| host\_region | Atribut | VARCHAR(100) | Mengidentifikasi kawasan/benua tujuan pelaksanaan program. |
+| :--- | :--- | :--- | :--- |
+| host\_id | Primary Key (PK) | INTEGER | *Surrogate key* unik kombinasi `host_mc`, `host_region`, dan `host_lc`. Penggunaan ID ini mencegah tabrakan nama komite lokal yang sama di dua negara berbeda (contoh: komite MUST di Mesir dan Mongolia). |
+| host\_lc | Atribut | VARCHAR(200) | Nama komite lokal atau universitas mitra tujuan penyelenggara program. |
+| host\_mc | Atribut | VARCHAR(100) | Nama negara tujuan pelaksanaan program pertukaran. |
+| host\_region | Atribut | VARCHAR(100) | Nama kawasan atau benua tujuan pelaksanaan program. |
 
-##### **Tabel 4.9. Struktur Detail Tabel Dimensi dim\_date** {#tabel-4.9.-struktur-detail-tabel-dimensi-dim_date}
+##### **Tabel 4.8. Struktur Detail Tabel Dimensi dim\_status** {#tabel-4.8.-struktur-detail-tabel-dimensi-dim_status}
 
 | Nama Atribut | Jenis Key | Tipe Data | Keterangan |
-| :---- | :---- | :---- | :---- |
-| date\_id | Primary Key (PK) | DATE | Identitas unik tanggal kalender (format YYYY-MM-DD). |
-| day | Atribut | SMALLINT | Angka tanggal dalam satu bulan (1–31). |
-| week | Atribut | SMALLINT | Urutan minggu ke-n dalam satu tahun berdasarkan standar ISO. |
-| month | Atribut | SMALLINT | Angka bulan dalam satu tahun (1–12). |
-| quarter | Atribut | SMALLINT | Pembagian kuartal dalam satu tahun (1–4). |
-| year | Atribut | SMALLINT | Angka tahun kalender. |
-| month\_name | Atribut | VARCHAR(10) | Nama bulan dalam teks (*January* – *December*). |
-| day\_of\_week | Atribut | SMALLINT | Urutan hari dalam satu minggu (1 \= Senin hingga 7 \= Minggu). |
-| is\_weekend | Atribut | BOOLEAN | Penanda apakah tanggal jatuh pada akhir pekan (True jika Sabtu/Minggu). |
+| :--- | :--- | :--- | :--- |
+| status\_id | Primary Key (PK) | INTEGER | *Surrogate key* unik untuk setiap kategori status aplikasi. |
+| status\_name | Atribut | VARCHAR(50) | Nama status akhir hasil standardisasi (*accepted*, *approved*, *realized*, *finished*, *rejected*). |
+
+##### **Tabel 4.9. Struktur Detail Tabel Dimensi dim\_rejection\_reason** {#tabel-4.9.-struktur-detail-tabel-dimensi-dim_rejection_reason}
+
+| Nama Atribut | Jenis Key | Tipe Data | Keterangan |
+| :--- | :--- | :--- | :--- |
+| reason\_id | Primary Key (PK) | INTEGER | *Surrogate key* unik untuk setiap kategori alasan penolakan. |
+| reason\_text | Atribut | VARCHAR(255) | Deskripsi kategori alasan penolakan aplikasi (termasuk label *Not Rejected* untuk aplikasi yang lolos). |
+
+##### **Tabel 4.10. Struktur Detail Tabel Dimensi dim\_date** {#tabel-4.10.-struktur-detail-tabel-dimensi-dim_date}
+
+| Nama Atribut | Jenis Key | Tipe Data | Keterangan |
+| :--- | :--- | :--- | :--- |
+| date\_id | Primary Key (PK) | INTEGER | Kunci kalender berformat angka `YYYYMMDD` (contoh: 20240515). |
+| full\_date | Atribut | DATE | Tanggal lengkap dalam format standar SQL (`YYYY-MM-DD`). |
+| year | Atribut | INTEGER | Tahun kalender (2020–2026). |
+| quarter | Atribut | INTEGER | Kuartal dalam satu tahun (1 sampai 4). |
+| month | Atribut | INTEGER | Nomor urut bulan (1 sampai 12). |
+| month\_name | Atribut | VARCHAR(20) | Nama bulan dalam bahasa Indonesia (Januari sampai Desember). |
+| day | Atribut | INTEGER | Tanggal hari dalam bulan (1 sampai 31). |
+| day\_name | Atribut | VARCHAR(20) | Nama hari dalam satu minggu (*Monday* sampai *Sunday*). |
+| is\_weekend | Atribut | SMALLINT | Penanda hari libur akhir pekan (1 untuk Sabtu/Minggu, 0 untuk hari kerja). |
 
 #### **4.4.2.4 Pemilihan Tabel Fakta** {#4.4.2.4-pemilihan-tabel-fakta}
 
-Tabel fakta berfungsi sebagai pusat penyimpanan data transaksi aplikasi dan ukuran numerik (measures) yang akan diagregasi pada dasbor Business Intelligence. Berdasarkan grain yang telah ditetapkan sebelumnya, dirancang satu tabel fakta bernama fact\_exchange\_application. Tabel ini menyimpan kunci utama pendaftaran (apl\_id), lima kunci asing (Foreign Key) yang merujuk ke masing-masing tabel dimensi, tanggal pencapaian tiap tahapan customer funnel, indikator biner (flag) status tahapan, serta metrik durasi waktu pemrosesan antar tahapan (days\_to\_\*). Rincian struktur atribut tabel fakta disajikan pada Tabel 4.10. 
+Tabel fakta dirancang dengan nama `fact_exchange_application` mengikuti pola **Accumulating Snapshot Fact Table** dalam metodologi Ralph Kimball. Pola ini dipilih karena pendaftaran pertukaran pemuda merupakan proses berurutan (*pipeline*) yang memiliki beberapa gerbang seleksi dari awal pendaftaran hingga program selesai.
 
-##### 
+Agar memenuhi ketentuan penyusunan tabel fakta yang baku, struktur `fact_exchange_application` hanya memuat tiga jenis komponen:
+1. **Degenerate Dimension (`apl_id`):** Nomor identifikasi transaksi aplikasi tunggal yang disimpan langsung di tabel fakta tanpa memerlukan tabel dimensi terpisah.
+2. **Foreign Keys (6 Kunci Asing):** Kunci relasi yang seluruhnya merujuk pada kunci utama keenam tabel dimensi (`ep_id`, `applied_date_id`, `product_id`, `host_id`, `status_id`, dan `reason_id`). Atribut teks deskriptif seperti nama perusahaan (`company_name`), nama komite (`host_lc`), maupun teks status tidak disimpan di tabel fakta. Demikian pula, kolom tanggal mentah bertipe `DATE` dan kolom metadata `created_at` tidak dimasukkan ke tabel fakta karena waktu telah diwakili oleh `applied_date_id` dan selisih waktu telah dihitung menjadi metrik durasi hari.
+3. **Measures (Pengukuran Numerik):** Terdiri dari enam indikator biner tahapan seleksi (`is_applied` hingga `is_rejected`) dan lima metrik durasi waktu proses (`days_to_accept` hingga `days_to_reject`).
 
-##### **Tabel 4.10. Struktur Atribut Tabel Fakta fact\_exchange\_application**  {#tabel-4.10.-struktur-atribut-tabel-fakta-fact_exchange_application}
+Penempatan indikator biner (`1` atau `0`) sebagai *Additive Measures* di dalam tabel fakta didasarkan pada sifat kumulatif corong seleksi AIESEC. Seorang peserta yang telah mencapai status akhir *Finished* pasti pernah melewati tahapan *Accepted*, *Approved*, dan *Realized*. Apabila status hanya dibaca dari satu kolom status akhir, peserta yang sudah *Finished* tidak akan ikut terhitung saat manajemen menghitung total peserta yang lolos wawancara (*Accepted*). Dengan indikator biner ini, sistem BI dapat menghitung volume kumulatif pada setiap gerbang seleksi secara akurat menggunakan fungsi agregasi `SUM()`. Rincian struktur atribut tabel fakta disajikan pada Tabel 4.11.
 
-| No | Nama Atribut | Jenis | Tipe Data | Keterangan |
-| :---- | :---- | :---- | :---- | :---- |
-| 1 | apl\_id | Primary Key (PK) | BIGINT | Identitas unik setiap transaksi pendaftaran aplikasi peserta. |
-| 2 | ep\_id | Foreign Key (FK) | VARCHAR(64) | Relasi menuju tabel dimensi dim\_participant. |
-| 3 | product | Foreign Key (FK) | VARCHAR(50) | Relasi menuju tabel dimensi dim\_product. |
-| 4 | host\_lc | Foreign Key (FK) | VARCHAR(200) | Relasi menuju tabel dimensi dim\_host. |
-| 5 | date\_id | Foreign Key (FK) | DATE | Relasi menuju tabel dimensi dim\_date (berdasarkan tanggal *Applied*). |
-| 6 | reason\_id | Foreign Key (FK) | INTEGER | Relasi menuju tabel dimensi dim\_rejection\_reason. |
-| 7 | company\_name | Atribut | VARCHAR(200) | Nama organisasi atau perusahaan mitra penyelenggara proyek pertukaran. |
-| 8 | status | Atribut | VARCHAR(50) | Status akhir hasil standardisasi aplikasi (*accepted*, *approved*, *finished*, *rejected*). |
-| 9 | date\_id\_applied | Atribut / Measure | DATE | Tanggal ketika peserta mengajukan pendaftaran (*Applied*). |
-| 10 | date\_id\_accepted | Atribut / Measure | DATE | Tanggal ketika peserta dinyatakan diterima seleksi (*Accepted*). |
-| 11 | date\_id\_approved | Atribut / Measure | DATE | Tanggal ketika dokumen dan administrasi peserta disetujui (*Approved*). |
-| 12 | date\_id\_realized | Atribut / Measure | DATE | Tanggal ketika peserta mulai menjalankan program di negara tujuan (*Realized*). |
-| 13 | date\_id\_finished | Atribut / Measure | DATE | Tanggal ketika peserta menyelesaikan seluruh rangkaian program (*Finished*). |
-| 14 | date\_id\_rejected | Atribut / Measure | DATE | Tanggal ketika aplikasi peserta ditolak (*Rejected*). |
-| 15 | is\_applied | Atribut / Flag | BOOLEAN | Indikator biner apakah aplikasi telah memasuki tahap *Applied*. |
-| 16 | is\_accepted | Atribut / Flag | BOOLEAN | Indikator biner apakah aplikasi telah mencapai tahap *Accepted*. |
-| 17 | is\_approved | Atribut / Flag | BOOLEAN | Indikator biner apakah aplikasi telah mencapai tahap *Approved*. |
-| 18 | is\_realized | Atribut / Flag | BOOLEAN | Indikator biner apakah aplikasi telah mencapai tahap *Realized*. |
-| 19 | is\_finished | Atribut / Flag | BOOLEAN | Indikator biner apakah aplikasi telah mencapai tahap *Finished*. |
-| 20 | is\_rejected | Atribut / Flag | BOOLEAN | Indikator biner apakah aplikasi berakhir dengan status *Rejected*. |
-| 21 | days\_to\_accept | Measure | INTEGER | Selisih hari pemrosesan dari tahap *Applied* menuju *Accepted*. |
-| 22 | days\_to\_approve | Measure | INTEGER | Selisih hari pemrosesan dari tahap *Accepted* menuju *Approved*. |
-| 23 | days\_to\_realize | Measure | INTEGER | Selisih hari dari tahap *Approved* hingga keberangkatan (*Realized*). |
-| 24 | days\_to\_finish | Measure | INTEGER | Durasi aktual (hari) pelaksanaan program dari tahap *Realized* hingga *Finished*. |
-| 25 | days\_to\_reject | Measure | INTEGER | Selisih hari sejak pendaftaran (*Applied*) hingga terjadinya penolakan (*Rejected*). |
-| 26 | created\_at | Metadata | TIMESTAMP | Cap waktu (*timestamp*) pencatatan saat data dimuat ke dalam *Data Mart*. |
+##### **Tabel 4.11. Struktur Atribut Tabel Fakta fact\_exchange\_application** {#tabel-4.11.-struktur-atribut-tabel-fakta-fact_exchange_application}
+
+| No | Nama Atribut | Jenis Atribut | Tipe Data | Keterangan |
+| :---: | :--- | :--- | :--- | :--- |
+| 1 | apl\_id | Degenerate Dimension | BIGINT | Nomor unik transaksi pendaftaran aplikasi peserta. |
+| 2 | ep\_id | Foreign Key (FK) | VARCHAR(64) | Relasi menuju `dim_participant(ep_id)`. |
+| 3 | applied\_date\_id | Foreign Key (FK) | INTEGER | Relasi menuju `dim_date(date_id)` berdasarkan tanggal pendaftaran. |
+| 4 | product\_id | Foreign Key (FK) | INTEGER | Relasi menuju `dim_product(product_id)`. |
+| 5 | host\_id | Foreign Key (FK) | INTEGER | Relasi menuju `dim_host(host_id)`. |
+| 6 | status\_id | Foreign Key (FK) | INTEGER | Relasi menuju `dim_status(status_id)`. |
+| 7 | reason\_id | Foreign Key (FK) | INTEGER | Relasi menuju `dim_rejection_reason(reason_id)`. |
+| 8 | is\_applied | Additive Measure | SMALLINT | Indikator numerik pendaftaran awal (bernilai 1 untuk setiap baris). |
+| 9 | is\_accepted | Additive Measure | SMALLINT | Bernilai 1 jika aplikasi lolos seleksi berkas/wawancara, 0 jika tidak. |
+| 10 | is\_approved | Additive Measure | SMALLINT | Bernilai 1 jika dokumen dan kontrak peserta disetujui, 0 jika tidak. |
+| 11 | is\_realized | Additive Measure | SMALLINT | Bernilai 1 jika peserta berangkat ke negara tujuan, 0 jika tidak. |
+| 12 | is\_finished | Additive Measure | SMALLINT | Bernilai 1 jika peserta menuntaskan masa program, 0 jika tidak. |
+| 13 | is\_rejected | Additive Measure | SMALLINT | Bernilai 1 jika aplikasi berakhir ditolak, 0 jika tidak. |
+| 14 | days\_to\_accept | Semi-Additive Measure | NUMERIC / FLOAT | Selisih waktu (hari) dari tahap *Applied* menuju *Accepted*. |
+| 15 | days\_to\_approve | Semi-Additive Measure | NUMERIC / FLOAT | Selisih waktu (hari) dari tahap *Accepted* menuju *Approved*. |
+| 16 | days\_to\_realize | Semi-Additive Measure | NUMERIC / FLOAT | Selisih waktu (hari) dari tahap *Approved* hingga keberangkatan (*Realized*). |
+| 17 | days\_to\_finish | Semi-Additive Measure | NUMERIC / FLOAT | Durasi aktual (hari) pelaksanaan program dari *Realized* hingga *Finished*. |
+| 18 | days\_to\_reject | Semi-Additive Measure | NUMERIC / FLOAT | Selisih waktu (hari) sejak pendaftaran (*Applied*) hingga penolakan (*Rejected*). |
 
 #### **4.4.2.5 Struktur Fisik Data Warehouse / Data Mart** {#4.4.2.5-struktur-fisik-data-warehouse-/-data-mart}
 
-Struktur fisik Data Mart merupakan realisasi rancangan pemodelan dimensional ke dalam skema basis data relasional PostgreSQL dengan nama aiesec\_dw. Berdasarkan rancangan pada tahap sebelumnya, struktur fisik Data Mart menerapkan model Star Schema, dengan tabel fakta fact\_exchange\_application sebagai pusat penyimpanan transaksi yang terhubung melalui relasi one-to-many (1:N) dengan lima tabel dimensi, yaitu dim\_participant, dim\_product, dim\_rejection\_reason, dim\_host, dan dim\_date.
+Struktur fisik *Data Mart* direalisasikan pada basis data relasional PostgreSQL (`aiesec_dw`) menggunakan arsitektur *Star Schema*. Pada skema ini, tabel fakta `fact_exchange_application` berada di pusat dan terhubung langsung melalui relasi satu-ke-banyak (*one-to-many*) menuju enam tabel dimensi (`dim_participant`, `dim_date`, `dim_product`, `dim_host`, `dim_status`, dan `dim_rejection_reason`). Ilustrasi struktur fisik *Data Mart* disajikan pada Gambar 4.10.
 
-Penerapan struktur Star Schema memberikan efisiensi tinggi dalam proses penarikan kueri analitik oleh aplikasi Streamlit karena setiap visualisasi hanya memerlukan operasi penggabungan (join) langsung antara tabel fakta dan tabel dimensi yang relevan tanpa melewati hierarki normalisasi bertingkat. Struktur ini mendukung secara optimal kebutuhan visualisasi dasbor, seperti analisis tren pendaftaran, rasio konversi funnel, performa program, evaluasi negara tujuan, hingga analisis alasan penolakan. Rancangan struktur fisik Data Mart diilustrasikan pada Gambar 4.2.
+###### **![][image5]** **Gambar 4.10. Struktur Fisik *Data Mart* Outgoing Exchange (aiesec\_dw)** {#gambar-4.10.-struktur-fisik-data-mart-outgoing-exchange-(aiesec_dw)}
 
-###### **![][image5]** **Gambar 4.10. Struktur Fisik *Data Mart* Outgoing Exchange (aiesec\_dw)**  {#gambar-4.10.-struktur-fisik-data-mart-outgoing-exchange-(aiesec_dw)}
+### **4.4.3 ETL Design** {#4.4.3-etl-design}
 
-###  **4.4.3 ETL Design** {#4.4.3-etl-design}
+Perancangan *Extract, Transform, and Load* (ETL) mendefinisikan alur pemindahan, pembersihan, dan pemuatan data dari berkas mentah hasil ekspor CRM Expa menuju *Data Mart* PostgreSQL (`aiesec_dw`). Seluruh skrip dijalankan menggunakan bahasa Python dengan pustaka Pandas, NumPy, SQLAlchemy, dan Psycopg2 pada Jupyter Notebook (`Pipeline_ETL.ipynb`).
 
-Perancangan *Extract, Transform, and Load* (ETL) bertujuan untuk mendefinisikan mekanisme pemindahan, pembersihan, dan pembentukan struktur data dari berkas mentah hasil ekspor CRM Expa menuju *Data Mart* PostgreSQL (aiesec\_dw). Seluruh proses dijalankan menggunakan skrip Python dengan pustaka Pandas, NumPy, SQLAlchemy, dan Psycopg2 pada Google Colab / Jupyter Notebook, dengan *DataFrame* Pandas sebagai area penampungan sementara data selama proses pengolahan berlangsung.  
-Pipa ETL dirancang dalam dua mode eksekusi dengan logika transformasi Python yang seragam, yaitu *Full Load* untuk pemuatan data historis awal dan *Incremental Load* untuk pembaruan data secara berkala.  
 ![][image6]
 
 ###### **Gambar 4.11. Visualisasi Proses ETL** {#gambar-4.11.-visualisasi-proses-etl}
 
 1. **Tahap Extract**
 
-Tahap *Extract* merupakan proses pembacaan data sumber dari berkas mentah berformat CSV yang diekspor dari sistem CRM Expa. Berkas mentah tersebut berisi 115.537 baris data historis pendaftaran periode 2021–2025 dengan 39 atribut yang mencakup informasi identitas peserta, program, lokasi mitra, tanggal tahapan *funnel*, hingga parameter pelacakan kampanye pemasaran digital. Data hasil pembacaan ditampung sementara pada *DataFrame* tanpa mengubah berkas aslinya.  
-Sebelum memasuki proses transformasi, skrip Python menjalankan fungsi validasi skema untuk memastikan seluruh kolom wajib tersedia di dalam berkas sumber. Apabila terdapat kolom wajib yang hilang, proses ETL dihentikan secara otomatis dengan pesan peringatan sehingga mencegah kegagalan integritas basis data. Daftar kolom wajib pada tahap *Extract* disajikan pada Tabel 4.11.
+Tahap *Extract* membaca data sumber dari berkas mentah CSV (`Data Compile 2021-2025.csv`) yang berasal dari sistem CRM Expa. Berkas ini berisi 115.537 baris data historis pendaftaran periode 2021–2025 dengan 39 kolom atribut. Data ditampung ke dalam *DataFrame* Pandas tanpa mengubah berkas sumber aslinya.
 
-##### **Tabel 4.11. Identifikasi Kolom Wajib Tahap *Extract*** {#tabel-4.11.-identifikasi-kolom-wajib-tahap-extract}
+Skrip melakukan pemeriksaan keberadaan kolom wajib sebelum masuk ke tahap transformasi. Daftar kolom wajib pada tahap *Extract* disajikan pada Tabel 4.12.
+
+##### **Tabel 4.12. Identifikasi Kolom Wajib Tahap *Extract*** {#tabel-4.12.-identifikasi-kolom-wajib-tahap-extract}
 
 | No | Kolom Wajib Sumber | Keterangan Fungsi pada Data Mart |
-| :---: | ----- | ----- |
-| 1 | APL ID | Kunci utama (*Primary Key*) pada tabel fakta fact\_exchange\_application. |
-| 2 | EP ID | Identitas unik peserta sekaligus kunci asing (*Foreign Key*) menuju dim\_participant. |
-| 3 | Product | Kode jenis program pertukaran sekaligus kunci asing menuju dim\_product. |
-| 4 | Host LC | Nama komite lokal/universitas tujuan sekaligus kunci asing menuju dim\_host. |
-| 5 | Host MC | Nama negara tujuan yang menjadi atribut utama analisis geografis pada dim\_host. |
-| 6 | Date Applied | Tanggal pendaftaran awal sekaligus referensi kunci asing menuju dim\_date. |
-| 7 | Status | Status perkembangan terkini dari aplikasi peserta. |
+| :---: | :--- | :--- |
+| 1 | APL ID | Nomor transaksi aplikasi yang menjadi *Degenerate Dimension* (`apl_id`) pada tabel fakta. |
+| 2 | EP ID | Identitas unik peserta sekaligus kunci relasi menuju `dim_participant`. |
+| 3 | Home LC, Home MC, Home Region | Atribut asal wilayah peserta untuk penyaringan cakupan UNAND dan pengisian `dim_participant`. |
+| 4 | Product | Nama program pertukaran untuk pembentukan *surrogate key* `product_id` pada `dim_product`. |
+| 5 | Host LC, Host MC, Host Region | Atribut lokasi komite mitra luar negeri untuk pembentukan *surrogate key* `host_id` pada `dim_host`. |
+| 6 | Date Applied | Tanggal pendaftaran awal untuk konversi kunci asing `applied_date_id` menuju `dim_date`. |
+| 7 | Status | Status akhir aplikasi untuk pemetaan *surrogate key* `status_id` pada `dim_status`. |
+| 8 | Rejection reason | Alasan penolakan peserta untuk pemetaan *surrogate key* `reason_id` pada `dim_rejection_reason`. |
 
 2. **Tahap Transform**
 
-Tahap *Transform* merupakan inti pengolahan data untuk menjamin kualitas, konsistensi, dan kesiapan analisis. Pada tahap ini, data mentah dari Expa disaring khusus untuk AIESEC in UNAND (*Home LC* \= 'UNAND' dan *Home MC* Indonesia), dibersihkan dari anomali, distandarisasi formatnya, dan diperkaya dengan kolom-kolom turunan analitik. Hasil akhir dari tahap transformasi ini adalah enam buah *DataFrame* Python yang siap dimuat ke dalam satu tabel fakta dan lima tabel dimensi. Rincian 14 aktivitas transformasi data dirangkum pada Tabel 4.12.
+Tahap *Transform* mengolah data mentah agar memenuhi standar kualitas dan struktur *Star Schema*. Hasil akhir tahap ini adalah tujuh buah *DataFrame* yang siap dimuat menjadi enam tabel dimensi dan satu tabel fakta. Rincian aturan transformasi dirangkum pada Tabel 4.13.
 
-##### **Tabel 4.12. Rincian Aturan Proses Transformasi Data** {#tabel-4.12.-rincian-aturan-proses-transformasi-data}
+##### **Tabel 4.13. Rincian Aturan Proses Transformasi Data** {#tabel-4.13.-rincian-aturan-proses-transformasi-data}
 
 | No | Proses Transformasi | Deskripsi Teknis Implementasi |
-| :---: | ----- | ----- |
-| 1 | Eliminasi kolom tidak relevan | Menghapus 19 kolom non-analitik (parameter UTM pemasaran, kode SDG, detail *slot*, *Campaign ID*, *Tags*, *Branch Name*, *Global Project*, dan *Global Partner*) sehingga tersisa 20 atribut. |
-| 2 | Penyaringan baris tanpa progres | Menghapus 39.988 baris aplikasi yang memiliki nilai kosong (NULL) secara bersamaan pada *Date Accepted*, *Date Approved*, dan *Date Rejected* karena tidak menunjukkan perkembangan seleksi. |
-| 3 | Eliminasi status 'open' | Menghapus 27 baris dengan *Status* \= 'open' karena proses pendaftaran masih berjalan dan belum memiliki hasil akhir yang tetap. |
-| 4 | Pembersihan spasi liar (*strip whitespace*) | Menghapus spasi berlebih di awal maupun akhir teks pada 17 kolom bertipe *string* menggunakan fungsi str.strip(). |
-| 5 | Konversi format tanggal (*parse dates*) | Mengonversi enam kolom tanggal tahapan (*Date Applied, Accepted, Approved, Realized, Finished, Rejected*) ke tipe *datetime* menggunakan pd.to\_datetime(errors='coerce'). |
-| 6 | Pemetaan nama kolom (*rename*) | Menyesuaikan penamaan kolom mentah Expa menjadi penamaan baku berhuruf kecil (*snake\_case*) sesuai skema tabel pada PostgreSQL. |
-| 7 | Standardisasi nilai status | Memetakan variasi nilai status Expa ke dalam empat kategori status baku Data Mart, yaitu accepted, approved, finished, dan rejected. |
-| 8 | Ekstraksi bagian tanggal (*date-only*) | Menghapus komponen jam, menit, dan detik pada seluruh kolom waktu sehingga hanya menyisakan format tanggal murni (.dt.date). |
-| 9 | Pembentukan indikator biner tahapan | Membentuk enam kolom penanda *boolean* (is\_applied, is\_accepted, is\_approved, is\_realized, is\_finished, is\_rejected) berdasarkan keberadaan tanggal pada masing-masing tahapan. |
-| 10 | Pembentukan atribut is\_remote | Mengonversi nilai kolom *Semi-Remote OP* menjadi tipe data *boolean* (True/False) untuk dimuat ke dalam tabel dimensi dim\_product. |
-| 11 | Kalkulasi durasi antar tahapan | Menghitung selisih hari perpindahan peserta antar tahapan berurutan ke dalam lima kolom metrik days\_to\_\*. |
-| 12 | Penanganan nilai kosong alasan penolakan | Mengisi nilai kosong (NaN) pada kolom *Rejection reason* dengan label standar 'Not Rejected' bagi aplikasi yang lolos atau tidak ditolak. |
-| 13 | Eliminasi kunci utama kosong | Menghapus baris yang memiliki nilai kosong pada kolom *APL ID* demi menjaga integritas *Primary Key*. |
-| 14 | Deduplikasi rekaman aplikasi | Menghapus baris duplikat berdasarkan *APL ID* dengan mempertahankan kemunculan pertama (keep='first'). |
+| :---: | :--- | :--- |
+| 1 | Penyaringan objek penelitian (*scoping*) | Menyaring data khusus untuk pendaftar asal AIESEC in UNAND (`Home LC = 'UNAND'` dan `Home MC = 'Indonesia'`), menghasilkan 115.533 baris. |
+| 2 | Eliminasi atribut non-analitis | Menghapus kolom yang tidak digunakan pada analisis BI (parameter UTM pemasaran, SDG, detail *slot*, *Campaign ID*, *Tags*, *Branch Name*, *Company Name*, *Global Project*, dan *Global Partner*). |
+| 3 | Pembersihan kohort non-seleksi | Menghapus 40.013 baris aplikasi berstatus `'open'` yang tidak memiliki tanggal *Accepted*, *Approved*, maupun *Rejected*, menyisakan tepat 75.520 transaksi aplikasi resmi. |
+| 4 | Pembersihan teks (*strip whitespace*) | Menghapus spasi berlebih di awal dan akhir teks pada seluruh kolom bertipe *string* menggunakan `str.strip()`. |
+| 5 | Parsing tanggal format campuran | Mengonversi enam kolom tanggal tahapan (*Date Applied*, *Accepted*, *Approved*, *Realized*, *Finished*, *Rejected*) menggunakan fungsi parser fleksibel untuk menangani format campuran (`%m/%d/%y %H:%M` dan ISO) sehingga 100% tanggal valid pada rentang 2021–2025 tanpa anomali Tahun 0. |
+| 6 | Standardisasi nilai status dan alasan penolakan | Menyeragamkan teks status menjadi huruf kecil baku (*accepted*, *approved*, *realized*, *finished*, *rejected*) serta mengisi nilai kosong pada `Rejection reason` dengan label `'Not Rejected'`. |
+| 7 | Pembentukan indikator biner tahapan | Membuat enam kolom *Additive Measure* bertipe `SMALLINT` (`is_applied`, `is_accepted`, `is_approved`, `is_realized`, `is_finished`, `is_rejected`) secara kumulatif berdasarkan progres status dan ketersediaan tanggal tahapan. |
+| 8 | Kalkulasi durasi tahapan (*lead time*) | Menghitung selisih hari antar-tahapan berurutan ke dalam lima kolom metrik `days_to_*`. Nilai negatif akibat kesalahan input tanggal sumber dinormalisasi menjadi NULL. |
+| 9 | Pembentukan 6 tabel dimensi & *Surrogate Keys* | Membangun *DataFrame* `dim_participant`, `dim_date`, `dim_product`, `dim_host`, `dim_status`, dan `dim_rejection_reason` dengan memberikan *surrogate key* bilangan bulat unik (`product_id`, `host_id`, `status_id`, `reason_id`, `date_id`). |
+| 10 | Pemetaan *Foreign Keys* tabel fakta | Memetakan seluruh kunci asing numerik ke dalam `fact_exchange_application` (khusus `host_id` digabungkan berdasarkan kombinasi tiga kolom `Host MC`, `Host Region`, dan `Host LC` agar tidak terjadi duplikasi komite lintas negara). |
 
-Dari 115.537 baris data mentah, penerapan aturan penyaringan baris tanpa progres dan eliminasi status 'open' menghasilkan 75.522 baris aplikasi bersih yang menjadi isi tabel fakta fact\_exchange\_application.  
-Adapun formula perhitungan lima kolom metrik durasi tahapan (days\_to\_\*) yang dibentuk pada tahap transformasi ditunjukkan pada Tabel 4.13. Apabila salah satu tanggal pembentuk suatu metrik tidak tersedia, nilai metrik dibiarkan kosong (NULL) sehingga tidak ikut diperhitungkan pada rata-rata waktu proses di dasbor.
+Formula perhitungan lima metrik durasi tahapan (`days_to_*`) ditunjukkan pada Tabel 4.14. Apabila salah satu tanggal pembentuk metrik bernilai kosong (NULL), hasil perhitungan dibiarkan kosong agar tidak mendistorsi perhitungan rata-rata waktu pemrosesan di dasbor.
 
-##### **Tabel 4.13. Formula Perhitungan Kolom Durasi Tahapan (days\_to\_\*)** {#tabel-4.13.-formula-perhitungan-kolom-durasi-tahapan-(days_to_*)}
+##### **Tabel 4.14. Formula Perhitungan Kolom Durasi Tahapan (days\_to\_\*)** {#tabel-4.14.-formula-perhitungan-kolom-durasi-tahapan-(days_to_*)}
 
-| Nama Kolom | Formula Perhitungan Selisih Hari | Keterangan Analitik |
-| :---: | :---: | :---: |
-| days\_to\_accept | *Date Accepted* − *Date Applied* | Lama waktu (hari) dari pengajuan pendaftaran hingga diterima seleksi. |
-| days\_to\_approve | *Date Approved* − *Date Accepted* | Lama waktu (hari) penyelesaian dokumen hingga disetujui resmi. |
-| days\_to\_realize | *Date Realized* − *Date Approved* | Masa tunggu (hari) dari persetujuan hingga peserta berangkat/mulai proyek. |
-| days\_to\_finish | *Date Finished* − *Date Realized* | Durasi aktual (hari) pelaksanaan program pertukaran hingga selesai. |
-| days\_to\_reject | *Date Rejected* − *Date Applied* | Lama waktu (hari) sejak pendaftaran hingga aplikasi dinyatakan ditolak. |
+| No | Nama Kolom Metrik | Formula Perhitungan (Satuan Hari) | Keterangan |
+| :---: | :--- | :--- | :--- |
+| 1 | days\_to\_accept | `Date Accepted` - `Date Applied` | Waktu tunggu dari pendaftaran hingga lolos seleksi wawancara. |
+| 2 | days\_to\_approve | `Date Approved` - `Date Accepted` | Waktu pengurusan dokumen administrasi dan pembayaran kontrak. |
+| 3 | days\_to\_realize | `Date Realized` - `Date Approved` | Waktu persiapan pra-keberangkatan hingga peserta tiba di negara tujuan. |
+| 4 | days\_to\_finish | `Date Finished` - `Date Realized` | Durasi aktual pelaksanaan program pertukaran di negara mitra. |
+| 5 | days\_to\_reject | `Date Rejected` - `Date Applied` | Waktu yang dibutuhkan dari pendaftaran hingga aplikasi dinyatakan ditolak. |
 
-3. **Tahap Load & Verify**
+3. **Tahap Load**
 
-Tahap *Load* merupakan proses pemuatan enam *DataFrame* hasil transformasi ke dalam basis data PostgreSQL (aiesec\_dw) menggunakan pustaka SQLAlchemy dan Psycopg2. Guna menjaga integritas referensial basis data (*referential integrity*), urutan pemuatan dijalankan secara bertingkat dengan memuat seluruh tabel dimensi terlebih dahulu (dim\_date, dim\_participant, dim\_host, dim\_product, dan dim\_rejection\_reason), baru kemudian diikuti oleh pemuatan tabel fakta (fact\_exchange\_application) secara bertahap per 5.000 baris (*batch/chunk loading*). Terdapat dua mekanisme pemuatan data yang dirancang:
+Tahap *Load* memuat tujuh *DataFrame* hasil transformasi (enam tabel dimensi dan satu tabel fakta) ke dalam basis data PostgreSQL (`aiesec_dw`) menggunakan pustaka SQLAlchemy dengan metode *Full Refresh*. Sebelum pemuatan ulang dilakukan, skrip menjalankan perintah `DROP TABLE IF EXISTS ... CASCADE` untuk memastikan tidak terjadi duplikasi data maupun konflik skema lama.
 
-* *Full Load* (TRUNCATE & INSERT): digunakan pada pemuatan data historis awal melalui skrip Python di Jupyter Notebook. Perintah TRUNCATE TABLE ... CASCADE digunakan untuk mengosongkan isi tabel secara bersih tanpa menghapus struktur skema maupun batasan *Foreign Key*, lalu diikuti penyisipan seluruh rekaman historis bersih.  
-* *Incremental Load* (UPSERT): digunakan untuk pembaruan data berkala, misalnya setiap akhir bulan atau pasca-*peak season*. Skrip Python mengeksekusi perintah ON CONFLICT (apl\_id) DO UPDATE SET sehingga rekaman baru akan ditambahkan, sedangkan rekaman lama yang mengalami perubahan status akan diperbarui tanpa menimbulkan duplikasi data. Setelah skrip Python selesai dijalankan dan data diperbarui di PostgreSQL, aplikasi dasbor Streamlit akan langsung menampilkan data terbaru setiap kali halaman dimuat ulang (*reload*) atau cache data diperbarui.
-
-Sebagai langkah penutup (*Verify*), skrip ETL mengeksekusi kueri validasi SELECT COUNT(\*) pada seluruh tabel dimensi dan tabel fakta di PostgreSQL guna memastikan jumlah baris yang tersimpan telah sesuai dengan hasil transformasi. Sebagai acuan, hasil *Business Analysis* menunjukkan jumlah baris yang diharapkan, yaitu 75.522 baris pada fact\_exchange\_application, 3.704 peserta unik pada dim\_participant, 491 komite lokal tujuan pada dim\_host, 3 jenis program pada dim\_product, 12 alasan penolakan pada dim\_rejection\_reason, dan 2.557 tanggal pada dim\_date (1 Januari 2020 – 31 Desember 2026).
+Setelah seluruh data dimuat, skrip mengeksekusi perintah DDL `ALTER TABLE ... ADD PRIMARY KEY` pada masing-masing tabel dimensi (`dim_participant`, `dim_product`, `dim_host`, `dim_status`, `dim_rejection_reason`, dan `dim_date`). Sebagai tahap penutup (*Verify*), skrip menjalankan audit integritas referensial untuk memastikan 100% kunci asing pada 75.520 baris tabel fakta cocok dengan kunci utama pada keenam tabel dimensi tanpa adanya *orphan records*. Sebagai acuan, jumlah baris yang termuat pada basis data adalah 75.520 baris pada `fact_exchange_application`, 3.703 peserta unik pada `dim_participant`, 492 entitas komite tujuan pada `dim_host`, 3 jenis program pada `dim_product`, 5 kategori status pada `dim_status`, 13 kategori alasan penolakan pada `dim_rejection_reason`, dan 2.557 tanggal pada `dim_date` (1 Januari 2020 – 31 Desember 2026). Selain dimuat ke PostgreSQL, salinan ketujuh tabel bersih diekspor ke format CSV pada direktori `data/processed/` sebagai arsip dokumentasi.
 
 [image1]: <data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAGYAAABICAYAAAAEeYAkAAAEp0lEQVR4Xu3cTYscRRgH8Orq7uruedvNbNxsFgWJsOSgIJiD5KonQQQDHgXRLyAeRA/eFQ+i+Ak0CJ4ExYOIdyX4DooY8Q1UEFejGxPN7vh/2u6x+pnp2Z7NTHbM/H/QTPdTs3Oo6qp6qnpmjSEiIiIiIiIiIiKi/x2rA3TIUufejaLoso4TLZcbjOkEQbCn49NycfRBGIYv6Dgd0Fp/bcc5t6PjTa22ew9aawf4jK90GV0FzBsDvAQ6vg+L3nEFr4/oApqRJEmkYcRtlYIx2u321+gZ3+k4zUc5v9xaiRZiY+7Y3NyU3hHrMpqj0Jj3itPyVQRZmu6suOwZL0ZNYAj6CeN8OQxdFTTOPXg5l9nw5TiKLupyaiiO4115RZo7i4bJZJ7BZ53zYh3vnBpI48B+Xl70ut0//MJpZFn2I44fcHoKxwAp7y6OPTT65Rk1+NJIWmF43/DCmFvMlGnu0ZWVUzL8ofJl3bFt8o/JbZc9phu5x1H+139/RZPcmBpzwg+gt1zyr+ug5re6nc6lYp/rmC4vJc59LK/oRewtnk9w5PPGGKs4jutg699hqI6T4UhW5KZ5mivvlYM7yIUjsleFShy3LZLhOKmDZsohrKG7MMz9roNLC5WxF4fheR0XkTFP65jA3zQaxuiAkKbmw5dkQ7ossvYzHSslU2462iD4UMeoBgb+R02+tsOiIcsu+GWtrPWnf90EhkPZNunqeGEQB8Gr3rUt5h/SkCX96l1ulifoRSO9x+fiOM+exphU0bKAHJYXjeJnaDd755MEGHYfKnaWy2Th+oHK/7s8R5cZPlzC2mIYr4OGkUqpqHnQlWdlaRS9g5tgWyqzFSVvSgNh7npSvXdLXcv89pr8DdY0F5GmnR0tvv7Iou728gIVlc8zoQ1/Hr5jsnz48xXDmCQFlV4hq3lTvasHSOe+8K5zobUXZNGZJon04jVdviwq3V/udtzVd/uxOrhzn9exslEwh7xtis8uetBp/32iWGQGaLBfJOHA5z0lcdwUy73ST2InmValwjA0fZmY8F4/Vmdc9ia9BMdumqaDJLQvGjWfiK7LXkKjSO+534+Xyl67zCoVtrG+fn6aSsni+E4dgw1MyG951/n472z4Tbne2S+hkHlEx6i5kW0ZLYmiT9EIlVQblT6xUQRujvd1jBqqybxE0u/3pWxk0kYjjWRwNYbpOk3vjH/RSbLnUPG1OwAYxn7TMZo9V56sdDqSVj/rlWnr1tjHdJDmANnYlWNHjr6O01d0mS9xbupegkXtGzpGDXScewANM+nZS67dbjedTyow5C33GuYgmlTaaqcnqfK+GVsdveahCdAgwz2zNEnGrjG6yMKQCk89dI3BhmlgK45d5aEZGul7/1qU2zB0DRQ7AJMeGdsmi0WanRP+rrAvCuxHmQnPZFm27+MAmrHiZxAVqUufQGPsNZn8aX5OF9vxsnB8WJVtqGtaADfpAC2A4ukjLRpkYN/qGC2+pl97pRnr60AJ653aLwLSnNX9vLvX63HeOUzjvgdwfH2DvxY+bPoxcvHLLzpsfsMUX0elRSDfopR/dJA4NzKkERERERERERERXWP/ADwCzL+0UkqIAAAAAElFTkSuQmCC>
 
