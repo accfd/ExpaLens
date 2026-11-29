@@ -1,0 +1,6 @@
+status_id,status_name
+1,accepted
+2,approved
+3,realized
+4,finished
+5,rejected

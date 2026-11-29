@@ -54,7 +54,7 @@ def _build_filter_clause(years=None, products=None, statuses=None, regions=None,
     ALL_STATUSES = {"accepted", "approved", "finished", "rejected"}
     if statuses and set(statuses) != ALL_STATUSES:
         placeholders = [f":s_{i}" for i in range(len(statuses))]
-        conditions.append(f"f.status IN ({', '.join(placeholders)})")
+        conditions.append(f"st.status_name IN ({', '.join(placeholders)})")
         for i, s in enumerate(statuses):
             params[f"s_{i}"] = str(s)
             
@@ -122,7 +122,8 @@ def get_overview_data(years=None, products=None, statuses=None, regions=None, co
     FROM fact_exchange_application f
     JOIN dim_date d ON f.applied_date_id = d.date_id
     JOIN dim_product p ON f.product_id = p.product_id
-    JOIN dim_host h ON f.host_lc = h.host_lc
+    JOIN dim_host h ON f.host_id = h.host_id
+    JOIN dim_status st ON f.status_id = st.status_id
     {where_sql};
     """
     
@@ -133,7 +134,8 @@ def get_overview_data(years=None, products=None, statuses=None, regions=None, co
     FROM fact_exchange_application f
     JOIN dim_date d ON f.applied_date_id = d.date_id
     JOIN dim_product p ON f.product_id = p.product_id
-    JOIN dim_host h ON f.host_lc = h.host_lc
+    JOIN dim_host h ON f.host_id = h.host_id
+    JOIN dim_status st ON f.status_id = st.status_id
     {where_sql}
     GROUP BY p.product_name
     ORDER BY total_apps DESC;
@@ -149,7 +151,8 @@ def get_overview_data(years=None, products=None, statuses=None, regions=None, co
     FROM fact_exchange_application f
     JOIN dim_date d ON f.applied_date_id = d.date_id
     JOIN dim_product p ON f.product_id = p.product_id
-    JOIN dim_host h ON f.host_lc = h.host_lc
+    JOIN dim_host h ON f.host_id = h.host_id
+    JOIN dim_status st ON f.status_id = st.status_id
     {where_sql}
     GROUP BY p.product_name
     ORDER BY p.product_name;
@@ -192,7 +195,8 @@ def get_yoy_growth(years=None, products=None, statuses=None, regions=None, count
     FROM fact_exchange_application f
     JOIN dim_date d ON f.applied_date_id = d.date_id
     JOIN dim_product p ON f.product_id = p.product_id
-    JOIN dim_host h ON f.host_lc = h.host_lc
+    JOIN dim_host h ON f.host_id = h.host_id
+    JOIN dim_status st ON f.status_id = st.status_id
     {where_sql}
     GROUP BY d.year
     ORDER BY d.year ASC;
@@ -241,7 +245,8 @@ def get_trends_data(years=None, products=None, statuses=None, regions=None, coun
     FROM fact_exchange_application f
     JOIN dim_date d ON f.applied_date_id = d.date_id
     JOIN dim_product p ON f.product_id = p.product_id
-    JOIN dim_host h ON f.host_lc = h.host_lc
+    JOIN dim_host h ON f.host_id = h.host_id
+    JOIN dim_status st ON f.status_id = st.status_id
     {where_sql}
     GROUP BY d.year, d.month, d.month_name, TO_CHAR(d.full_date, 'YYYY-MM')
     ORDER BY d.year ASC, d.month ASC;
@@ -256,7 +261,8 @@ def get_trends_data(years=None, products=None, statuses=None, regions=None, coun
     FROM fact_exchange_application f
     JOIN dim_date d ON f.applied_date_id = d.date_id
     JOIN dim_product p ON f.product_id = p.product_id
-    JOIN dim_host h ON f.host_lc = h.host_lc
+    JOIN dim_host h ON f.host_id = h.host_id
+    JOIN dim_status st ON f.status_id = st.status_id
     {where_sql}
     GROUP BY d.year, p.product_name
     ORDER BY d.year ASC, p.product_name;
@@ -271,7 +277,8 @@ def get_trends_data(years=None, products=None, statuses=None, regions=None, coun
     FROM fact_exchange_application f
     JOIN dim_date d ON f.applied_date_id = d.date_id
     JOIN dim_product p ON f.product_id = p.product_id
-    JOIN dim_host h ON f.host_lc = h.host_lc
+    JOIN dim_host h ON f.host_id = h.host_id
+    JOIN dim_status st ON f.status_id = st.status_id
     {where_sql}
     GROUP BY p.product_name, p.duration_type
     ORDER BY p.product_name;
@@ -339,7 +346,8 @@ def get_funnel_data(years=None, products=None, statuses=None, regions=None, coun
     FROM fact_exchange_application f
     JOIN dim_date d ON f.applied_date_id = d.date_id
     JOIN dim_product p ON f.product_id = p.product_id
-    JOIN dim_host h ON f.host_lc = h.host_lc
+    JOIN dim_host h ON f.host_id = h.host_id
+    JOIN dim_status st ON f.status_id = st.status_id
     {where_sql};
     """
     
@@ -354,7 +362,8 @@ def get_funnel_data(years=None, products=None, statuses=None, regions=None, coun
     FROM fact_exchange_application f
     JOIN dim_date d ON f.applied_date_id = d.date_id
     JOIN dim_product p ON f.product_id = p.product_id
-    JOIN dim_host h ON f.host_lc = h.host_lc
+    JOIN dim_host h ON f.host_id = h.host_id
+    JOIN dim_status st ON f.status_id = st.status_id
     {where_sql}
     GROUP BY p.product_name
     ORDER BY p.product_name;
@@ -370,7 +379,8 @@ def get_funnel_data(years=None, products=None, statuses=None, regions=None, coun
     FROM fact_exchange_application f
     JOIN dim_date d ON f.applied_date_id = d.date_id
     JOIN dim_product p ON f.product_id = p.product_id
-    JOIN dim_host h ON f.host_lc = h.host_lc
+    JOIN dim_host h ON f.host_id = h.host_id
+    JOIN dim_status st ON f.status_id = st.status_id
     {where_sql}
     GROUP BY p.product_name
     ORDER BY p.product_name;
@@ -386,7 +396,8 @@ def get_funnel_data(years=None, products=None, statuses=None, regions=None, coun
     FROM fact_exchange_application f
     JOIN dim_date d ON f.applied_date_id = d.date_id
     JOIN dim_product p ON f.product_id = p.product_id
-    JOIN dim_host h ON f.host_lc = h.host_lc
+    JOIN dim_host h ON f.host_id = h.host_id
+    JOIN dim_status st ON f.status_id = st.status_id
     {where_sql}
     GROUP BY h.host_mc, h.host_region
     HAVING COUNT(f.apl_id) >= 10 AND AVG(f.days_to_accept) IS NOT NULL
@@ -465,7 +476,8 @@ def get_destinations_data(years=None, products=None, statuses=None, regions=None
     FROM fact_exchange_application f
     JOIN dim_date d ON f.applied_date_id = d.date_id
     JOIN dim_product p ON f.product_id = p.product_id
-    JOIN dim_host h ON f.host_lc = h.host_lc
+    JOIN dim_host h ON f.host_id = h.host_id
+    JOIN dim_status st ON f.status_id = st.status_id
     {where_sql}
     GROUP BY h.host_mc, h.host_region
     ORDER BY total_apps DESC;
@@ -484,7 +496,8 @@ def get_destinations_data(years=None, products=None, statuses=None, regions=None
     FROM fact_exchange_application f
     JOIN dim_date d ON f.applied_date_id = d.date_id
     JOIN dim_product p ON f.product_id = p.product_id
-    JOIN dim_host h ON f.host_lc = h.host_lc
+    JOIN dim_host h ON f.host_id = h.host_id
+    JOIN dim_status st ON f.status_id = st.status_id
     {where_sql}
     GROUP BY h.host_mc, h.host_lc
     ORDER BY total_apps DESC;
@@ -590,7 +603,8 @@ def get_rejections_data(years=None, products=None, statuses=None, regions=None, 
     FROM fact_exchange_application f
     JOIN dim_date d ON f.applied_date_id = d.date_id
     JOIN dim_product p ON f.product_id = p.product_id
-    JOIN dim_host h ON f.host_lc = h.host_lc
+    JOIN dim_host h ON f.host_id = h.host_id
+    JOIN dim_status st ON f.status_id = st.status_id
     JOIN dim_rejection_reason r ON f.reason_id = r.reason_id
     {where_rej}
     GROUP BY r.reason_text
@@ -607,7 +621,8 @@ def get_rejections_data(years=None, products=None, statuses=None, regions=None, 
     FROM fact_exchange_application f
     JOIN dim_date d ON f.applied_date_id = d.date_id
     JOIN dim_product p ON f.product_id = p.product_id
-    JOIN dim_host h ON f.host_lc = h.host_lc
+    JOIN dim_host h ON f.host_id = h.host_id
+    JOIN dim_status st ON f.status_id = st.status_id
     JOIN dim_rejection_reason r ON f.reason_id = r.reason_id
     {where_rej}
     GROUP BY r.reason_text, p.product_name
@@ -622,7 +637,8 @@ def get_rejections_data(years=None, products=None, statuses=None, regions=None, 
     FROM fact_exchange_application f
     JOIN dim_date d ON f.applied_date_id = d.date_id
     JOIN dim_product p ON f.product_id = p.product_id
-    JOIN dim_host h ON f.host_lc = h.host_lc
+    JOIN dim_host h ON f.host_id = h.host_id
+    JOIN dim_status st ON f.status_id = st.status_id
     JOIN dim_rejection_reason r ON f.reason_id = r.reason_id
     {where_rej}
     GROUP BY TO_CHAR(d.full_date, 'YYYY-MM')
