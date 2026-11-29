@@ -213,7 +213,9 @@ export default function ApplicationTrends({ data, isLoading }) {
               {dominantDurationName}
             </div>
             <p className="text-xs text-slate-500 mt-0.5">
-              Didorong Dominasi Produk Profesional (GTa & GTe)
+              {dominantDurationName === 'Short-Term'
+                ? 'Didorong Dominasi Program Kerelawanan (GV)'
+                : 'Didorong Dominasi Produk Profesional (GTa & GTe)'}
             </p>
           </div>
           <div className="pt-2.5 border-t border-slate-100 flex items-center justify-between">
@@ -439,7 +441,7 @@ export default function ApplicationTrends({ data, isLoading }) {
           </div>
 
           <div className="pt-3 border-t border-slate-100 flex items-center justify-between text-xs text-slate-500">
-            <span>GTa mencatatkan volume tertinggi secara konsisten.</span>
+            <span>{topProduct ? `${topProduct.product_name} mencatatkan volume tertinggi pada filter aktif.` : 'Perbandingan volume pendaftaran tahunan per produk.'}</span>
             <span className="font-semibold text-slate-700">Tahun 2021–2025</span>
           </div>
         </div>
@@ -451,49 +453,72 @@ export default function ApplicationTrends({ data, isLoading }) {
               Preferensi Durasi Program
             </h3>
             <p className="text-xs text-slate-500 mt-0.5">
-              Komparasi durasi Short-term vs Long-term pada setiap produk.
+              Proporsi agregat peminat program jangka pendek (Short-term) vs jangka panjang (Long-term).
             </p>
           </div>
 
-          <div className="my-4 space-y-3.5">
-            {preferenceMethod.map((item, idx) => (
-              <div key={idx} className="bg-slate-50 p-3.5 rounded-xl border border-slate-200">
-                <div className="flex items-center justify-between text-xs font-bold mb-1.5">
-                  <span className="text-slate-800">{item.product_name}</span>
-                  <span className="text-slate-500">Total: {formatNumber(item.total_apps)}</span>
-                </div>
-                <div className="w-full bg-slate-200 h-3.5 rounded-full overflow-hidden flex">
-                  <div
-                    style={{ width: `${item.short_term_pct}%` }}
-                    className="bg-[#037EF3] h-full flex items-center justify-center text-[9px] text-white font-extrabold"
-                    title={`Short-term: ${item.short_term_pct}%`}
-                  >
-                    {item.short_term_pct > 15 ? formatPercent(item.short_term_pct) : ''}
+          <div className="my-4 space-y-4">
+            {/* Bar Komparasi Agregat Keseluruhan */}
+            {(() => {
+              const sumShort = preferenceMethod.reduce((s, x) => s + (x.short_term_count || 0), 0);
+              const sumLong = preferenceMethod.reduce((s, x) => s + (x.long_term_count || 0), 0);
+              const sumAll = sumShort + sumLong;
+              const pctShort = sumAll > 0 ? (sumShort / sumAll) * 100 : 0;
+              const pctLong = sumAll > 0 ? (sumLong / sumAll) * 100 : 0;
+
+              return (
+                <div className="bg-slate-50 p-4 rounded-xl border border-slate-200 space-y-3">
+                  <div className="flex items-center justify-between text-xs font-bold">
+                    <span className="text-slate-800">Komposisi Durasi Terpilih</span>
+                    <span className="text-slate-500">Total: {formatNumber(sumAll)}</span>
                   </div>
-                  <div
-                    style={{ width: `${item.long_term_pct}%` }}
-                    className="bg-[#0A2540] h-full flex items-center justify-center text-[9px] text-white font-extrabold"
-                    title={`Long-term: ${item.long_term_pct}%`}
-                  >
-                    {item.long_term_pct > 15 ? formatPercent(item.long_term_pct) : ''}
+
+                  <div className="w-full bg-slate-200 h-5 rounded-full overflow-hidden flex">
+                    {pctLong > 0 && (
+                      <div
+                        style={{ width: `${pctLong}%` }}
+                        className="bg-[#0A2540] h-full flex items-center justify-center text-[10px] text-white font-extrabold transition-all duration-500"
+                        title={`Long-term: ${formatPercent(pctLong)}`}
+                      >
+                        {pctLong >= 15 ? formatPercent(pctLong) : ''}
+                      </div>
+                    )}
+                    {pctShort > 0 && (
+                      <div
+                        style={{ width: `${pctShort}%` }}
+                        className="bg-[#037EF3] h-full flex items-center justify-center text-[10px] text-white font-extrabold transition-all duration-500"
+                        title={`Short-term: ${formatPercent(pctShort)}`}
+                      >
+                        {pctShort >= 15 ? formatPercent(pctShort) : ''}
+                      </div>
+                    )}
+                  </div>
+
+                  <div className="grid grid-cols-2 gap-2.5 pt-1">
+                    <div className="bg-white p-2.5 rounded-lg border border-slate-200">
+                      <div className="flex items-center gap-1.5 text-[11px] font-bold text-slate-600">
+                        <span className="w-2.5 h-2.5 rounded-full bg-[#0A2540]"></span>
+                        <span>Long-term</span>
+                      </div>
+                      <div className="text-base font-black text-slate-900 mt-1">{formatNumber(sumLong)}</div>
+                      <div className="text-[10px] font-semibold text-slate-500">{formatPercent(pctLong)} (GTa & GTe)</div>
+                    </div>
+                    <div className="bg-white p-2.5 rounded-lg border border-slate-200">
+                      <div className="flex items-center gap-1.5 text-[11px] font-bold text-slate-600">
+                        <span className="w-2.5 h-2.5 rounded-full bg-[#037EF3]"></span>
+                        <span>Short-term</span>
+                      </div>
+                      <div className="text-base font-black text-[#037EF3] mt-1">{formatNumber(sumShort)}</div>
+                      <div className="text-[10px] font-semibold text-slate-500">{formatPercent(pctShort)} (GV)</div>
+                    </div>
                   </div>
                 </div>
-                <div className="flex items-center justify-between text-[11px] mt-1.5 text-slate-600">
-                  <span className="flex items-center gap-1.5">
-                    <span className="w-2 h-2 rounded-full bg-[#037EF3]"></span>
-                    <span>Short-term: {formatNumber(item.short_term_count)} ({formatPercent(item.short_term_pct)})</span>
-                  </span>
-                  <span className="flex items-center gap-1.5">
-                    <span className="w-2 h-2 rounded-full bg-[#0A2540]"></span>
-                    <span>Long-term: {formatNumber(item.long_term_count)} ({formatPercent(item.long_term_pct)})</span>
-                  </span>
-                </div>
-              </div>
-            ))}
+              );
+            })()}
           </div>
 
           <div className="pt-3 border-t border-slate-100 text-xs text-slate-500">
-            <span>Durasi: Short-term (&lt; 12 minggu), Long-term (&gt;= 12 minggu).</span>
+            <span>Klasifikasi lini produk: Short-term (&lt; 12 minggu), Long-term (&ge; 12 minggu).</span>
           </div>
         </div>
       </section>
