@@ -44,8 +44,11 @@ export default function Overview({ data, isLoading }) {
   const totalRealized = kpis.total_realized || 0;
   const totalFinished = kpis.total_finished || 0;
 
-  // Formula kalkulasi baku: (Total Finished / Total Accepted) * 100
+  // Formula kalkulasi baku: 
+  // 1. Rasio Kelulusan Pasca-Seleksi: (Total Finished / Total Accepted) * 100 (Milestone 2 & 3)
   const finishRate = totalAccepted > 0 ? (totalFinished / totalAccepted) * 100 : 0;
+  // 2. Rasio Kelulusan Pasca-Keberangkatan: (Total Finished / Total Realized) * 100
+  const realizedFinishRate = totalRealized > 0 ? (totalFinished / totalRealized) * 100 : 0;
 
   const productBreakdown = data?.product_breakdown || [];
   const programPerformance = data?.achievements || [];
@@ -521,19 +524,33 @@ export default function Overview({ data, isLoading }) {
               </div>
 
               {/* Nilai Utama Gauge */}
-              <div className="text-center mt-2">
+              <div className="text-center mt-1">
                 <div className="text-3xl sm:text-4xl font-black text-slate-900 tracking-tight">
                   {formatPercent(finishRate)}
                 </div>
-                <p className="text-xs font-medium text-slate-500 mt-0.5">
-                  {formatNumber(totalFinished)} Selesai dari {formatNumber(totalAccepted)} Diterima
+                <p className="text-[11px] font-medium text-slate-500 mt-0.5">
+                  Tingkat Kelulusan Pasca-Seleksi (Milestone 2 & 3)
                 </p>
+              </div>
+
+              {/* Rincian Dual Indikator: Pasca-Seleksi vs Pasca-Keberangkatan */}
+              <div className="w-full grid grid-cols-2 gap-2 mt-3 pt-3 border-t border-slate-100">
+                <div className="bg-slate-50 p-2 rounded-lg border border-slate-100 text-left">
+                  <span className="text-[10px] font-semibold text-slate-500 block">Pasca-Seleksi (Accepted)</span>
+                  <div className="text-xs font-black text-slate-900 mt-0.5">{formatPercent(finishRate)}</div>
+                  <span className="text-[9px] text-slate-400 block">{formatNumber(totalFinished)} / {formatNumber(totalAccepted)} Diterima</span>
+                </div>
+                <div className="bg-emerald-50/70 p-2 rounded-lg border border-emerald-100 text-left">
+                  <span className="text-[10px] font-semibold text-emerald-700 block">Pasca-Berangkat (Realized)</span>
+                  <div className="text-xs font-black text-emerald-800 mt-0.5">{formatPercent(realizedFinishRate)}</div>
+                  <span className="text-[9px] text-emerald-600/80 block">{formatNumber(totalFinished)} / {formatNumber(totalRealized)} Berangkat</span>
+                </div>
               </div>
             </div>
 
-            <div className="pt-3 border-t border-slate-100 flex items-center justify-between text-xs text-slate-500">
-              <span>Formula: (Total Finished / Total Accepted) x 100%</span>
-              <span className="font-semibold text-slate-700">Skala 0% - 100%</span>
+            <div className="pt-2 border-t border-slate-100 flex items-center justify-between text-[11px] text-slate-400">
+              <span>Retensi Peserta Kumulatif</span>
+              <span className="font-semibold text-slate-600">Standar Expa BI</span>
             </div>
           </div>
         </div>
