@@ -216,9 +216,6 @@ ExpaLens/
 │   └── Pipeline_ETL.ipynb             # Notebook ETL lengkap (Extract, Transform, Load, Audit)
 │
 ├── .env.example                       # Templat variabel lingkungan koneksi database
-├── API_CONTRACT.md                    # Dokumentasi struktur endpoint dan format payload API
-├── DESIGN.md                          # Panduan sistem desain antarmuka dan palet warna AIESEC
-├── PRD.md                             # Dokumen spesifikasi kebutuhan produk (PRD)
 ├── README.md                          # Dokumentasi instalasi dan panduan menjalankan sistem
 └── requirements.txt                   # Daftar pustaka Python untuk ETL dan Backend API
 ```
