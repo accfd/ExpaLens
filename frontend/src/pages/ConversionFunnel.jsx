@@ -153,14 +153,18 @@ export default function ConversionFunnel({ data, isLoading }) {
 
           <div className="h-72 w-full mt-4">
             <ResponsiveContainer width="100%" height="100%">
-              <BarChart data={rejectionStages} margin={{ top: 20, right: 20, left: 0, bottom: 0 }}>
+              <BarChart data={rejectionStages} margin={{ top: 24, right: 20, left: 0, bottom: 0 }} barGap={6}>
                 <CartesianGrid strokeDasharray="3 3" stroke="#F1F5F9" vertical={false} />
                 <XAxis dataKey="product_name" tick={{ fill: '#334155', fontSize: 12, fontWeight: 'bold' }} axisLine={{ stroke: '#CBD5E1' }} tickLine={false} />
                 <YAxis tickFormatter={(val) => formatNumber(val)} tick={{ fill: '#64748B', fontSize: 11 }} axisLine={false} tickLine={false} />
                 <Tooltip formatter={(val, name) => [formatNumber(val) + ' Kasus', name]} contentStyle={{ backgroundColor: '#FFFFFF', borderRadius: '12px', border: '1px solid #E2E8F0', fontSize: '12px' }} />
                 <Legend wrapperStyle={{ fontSize: '11px', paddingTop: '8px' }} />
-                <Bar dataKey="pre_accepted" name="Pre-Accepted (Sebelum Diterima)" stackId="a" fill="#EF4444" />
-                <Bar dataKey="post_accepted" name="Post-Accepted (Setelah Diterima)" stackId="a" fill="#F59E0B" radius={[4, 4, 0, 0]} />
+                <Bar dataKey="pre_accepted" name="Pre-Accepted (Sebelum Diterima)" fill="#EF4444" radius={[4, 4, 0, 0]} minPointSize={6}>
+                  <LabelList dataKey="pre_accepted" position="top" formatter={(val) => formatNumber(val)} style={{ fontSize: '10px', fill: '#EF4444', fontWeight: 'bold' }} />
+                </Bar>
+                <Bar dataKey="post_accepted" name="Post-Accepted (Setelah Diterima)" fill="#F59E0B" radius={[4, 4, 0, 0]} minPointSize={8}>
+                  <LabelList dataKey="post_accepted" position="top" formatter={(val) => formatNumber(val)} style={{ fontSize: '10px', fill: '#D97706', fontWeight: 'bold' }} />
+                </Bar>
               </BarChart>
             </ResponsiveContainer>
           </div>

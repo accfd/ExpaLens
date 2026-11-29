@@ -483,7 +483,7 @@ def get_destinations_data(years=None, products=None, statuses=None, regions=None
     ORDER BY total_apps DESC;
     """
     
-    # 2. Host LC drilldown lengkap
+    # 2. Host LC drilldown lengkap (6 status + Finish Rate + Rejection Rate)
     q_lc = f"""
     SELECT 
         h.host_mc as country_name,
@@ -491,8 +491,11 @@ def get_destinations_data(years=None, products=None, statuses=None, regions=None
         COUNT(f.apl_id) as total_apps,
         COALESCE(SUM(f.is_accepted), 0) as accepted,
         COALESCE(SUM(f.is_approved), 0) as approved,
+        COALESCE(SUM(f.is_realized), 0) as realized,
         COALESCE(SUM(f.is_finished), 0) as finished,
-        ROUND((COALESCE(SUM(f.is_finished), 0)::numeric / NULLIF(COALESCE(SUM(f.is_accepted), 0), 0) * 100), 1) as finish_rate
+        COALESCE(SUM(f.is_rejected), 0) as rejected,
+        ROUND((COALESCE(SUM(f.is_finished), 0)::numeric / NULLIF(COALESCE(SUM(f.is_accepted), 0), 0) * 100), 1) as finish_rate,
+        ROUND((COALESCE(SUM(f.is_rejected), 0)::numeric / NULLIF(COUNT(f.apl_id), 0) * 100), 1) as rejection_rate
     FROM fact_exchange_application f
     JOIN dim_date d ON f.applied_date_id = d.date_id
     JOIN dim_product p ON f.product_id = p.product_id

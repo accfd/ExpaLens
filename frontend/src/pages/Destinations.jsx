@@ -349,32 +349,45 @@ export default function Destinations({ data, isLoading }) {
           <table className="w-full text-left text-xs">
             <thead>
               <tr className="bg-slate-50/80 text-slate-600 font-bold border-b border-slate-200">
-                <th className="py-3 px-3">Komite Lokal (Host LC)</th>
-                <th className="py-3 px-3">Negara Tujuan</th>
-                <th className="py-3 px-3 text-right">Pendaftar</th>
-                <th className="py-3 px-3 text-right">Accepted</th>
-                <th className="py-3 px-3 text-right">Approved</th>
-                <th className="py-3 px-3 text-right">Finished</th>
-                <th className="py-3 px-3 text-center">Finish Rate</th>
+                <th className="py-3 px-2.5">Komite Lokal (Host LC)</th>
+                <th className="py-3 px-2.5">Negara Tujuan</th>
+                <th className="py-3 px-2.5 text-right">Applied</th>
+                <th className="py-3 px-2.5 text-right">Accepted</th>
+                <th className="py-3 px-2.5 text-right">Approved</th>
+                <th className="py-3 px-2.5 text-right">Realized</th>
+                <th className="py-3 px-2.5 text-right">Finished</th>
+                <th className="py-3 px-2.5 text-right">Rejected</th>
+                <th className="py-3 px-2.5 text-center" title="Persentase penolakan terhadap total pendaftar (Rejected / Applied)">% Ditolak</th>
+                <th className="py-3 px-2.5 text-center" title="Tingkat kelulusan pasca-seleksi (Finished / Accepted)">Finish Rate</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-100">
               {paginatedLcs.length > 0 ? (
                 paginatedLcs.map((lc, idx) => {
                   const rate = lc.finish_rate || 0;
+                  const rejRate = lc.rejection_rate || 0;
                   return (
                     <tr key={idx} className="hover:bg-blue-50/40 transition-colors">
-                      <td className="py-3 px-3 font-extrabold text-slate-900 max-w-[200px] truncate" title={lc.host_lc}>
+                      <td className="py-3 px-2.5 font-extrabold text-slate-900 max-w-[180px] truncate" title={lc.host_lc}>
                         {lc.host_lc}
                       </td>
-                      <td className="py-3 px-3 text-slate-600 font-semibold">{lc.country_name}</td>
-                      <td className="py-3 px-3 text-right font-black text-slate-900">{formatNumber(lc.total_apps)}</td>
-                      <td className="py-3 px-3 text-right font-bold text-[#037EF3]">{formatNumber(lc.accepted)}</td>
-                      <td className="py-3 px-3 text-right font-bold text-amber-600">{formatNumber(lc.approved)}</td>
-                      <td className="py-3 px-3 text-right font-bold text-emerald-600">{formatNumber(lc.finished)}</td>
-                      <td className="py-3 px-3">
+                      <td className="py-3 px-2.5 text-slate-600 font-semibold">{lc.country_name}</td>
+                      <td className="py-3 px-2.5 text-right font-black text-slate-900">{formatNumber(lc.total_apps)}</td>
+                      <td className="py-3 px-2.5 text-right font-bold text-[#037EF3]">{formatNumber(lc.accepted)}</td>
+                      <td className="py-3 px-2.5 text-right font-bold text-slate-700">{formatNumber(lc.approved)}</td>
+                      <td className="py-3 px-2.5 text-right font-bold text-amber-600">{formatNumber(lc.realized)}</td>
+                      <td className="py-3 px-2.5 text-right font-bold text-emerald-600">{formatNumber(lc.finished)}</td>
+                      <td className="py-3 px-2.5 text-right font-bold text-rose-600">{formatNumber(lc.rejected)}</td>
+                      <td className="py-3 px-2.5 text-center">
+                        <span className={`inline-block px-2 py-0.5 rounded-md text-[11px] font-extrabold ${
+                          rejRate >= 98 ? 'bg-rose-50 text-rose-700 border border-rose-200' : 'bg-slate-100 text-slate-700'
+                        }`}>
+                          {formatPercent(rejRate)}
+                        </span>
+                      </td>
+                      <td className="py-3 px-2.5">
                         <div className="flex items-center justify-center gap-2">
-                          <div className="w-16 bg-slate-100 rounded-full h-1.5 overflow-hidden">
+                          <div className="w-14 bg-slate-100 rounded-full h-1.5 overflow-hidden">
                             <div 
                               className={`h-full rounded-full ${rate >= 50 ? 'bg-emerald-500' : 'bg-blue-500'}`}
                               style={{ width: `${Math.min(rate, 100)}%` }}
@@ -390,7 +403,7 @@ export default function Destinations({ data, isLoading }) {
                 })
               ) : (
                 <tr>
-                  <td colSpan={7} className="py-8 text-center text-slate-400 font-semibold">
+                  <td colSpan={10} className="py-8 text-center text-slate-400 font-semibold">
                     Tidak ada komite lokal yang cocok dengan kriteria pencarian.
                   </td>
                 </tr>
