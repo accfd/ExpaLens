@@ -1,0 +1,493 @@
+host_mc,host_region,host_lc,host_id
+The Netherlands,Europe,MC The Netherlands,1
+Hungary,Europe,BME - Budapest,2
+Germany,Europe,BONN,3
+United Kingdom,Europe,London - MC UK,4
+Vietnam,Asia Pacific,FHCMC,5
+Tunisia,Middle East and Africa,UNIVERSITY,6
+Turkey,Europe,ISTANBUL WEST,7
+Vietnam,Asia Pacific,FHN,8
+Egypt,Middle East and Africa,Ain Shams University,9
+The Netherlands,Europe,NIJMEGEN,10
+Portugal,Europe,Lisboa ISCTE,11
+Tunisia,Middle East and Africa,BARDO,12
+Japan,Asia Pacific,OSAKA METROPOLITAN UNIVERSITY,13
+Turkey,Europe,ISTANBUL,14
+Turkey,Europe,KOCAELI,15
+Turkey,Europe,ISTANBUL ASIA,16
+Turkey,Europe,BURSA,17
+Turkey,Europe,GAZIANTEP,18
+Turkey,Europe,KONYA,19
+Turkey,Europe,SAKARYA,20
+Turkey,Europe,DENIZLI,21
+Turkey,Europe,ADANA,22
+Mainland of China,Asia Pacific,Guangzhou,23
+Turkey,Europe,Ä°ZMÄ°R,24
+Vietnam,Asia Pacific,Ho Chi Minh City,25
+Poland,Europe,WARSZAWA SGH,26
+Hong Kong,Asia Pacific,HKUST,27
+Turkey,Europe,MC Turkey,28
+Turkey,Europe,TRABZON,29
+Turkey,Europe,ESKISEHIR,30
+Spain,Europe,MC Spain [iCX National Accounts],31
+Belgium,Europe,LEUVEN,32
+Panama,Americas,VIRTUAL EXPANSIONS PANAMA,33
+Panama,Americas,AIESEC en Balboa,34
+Panama,Americas,UP (University of Panama),35
+Belgium,Europe,Belgium (National),36
+Spain,Europe,Pompeu Fabra Barcelona,37
+Panama,Americas,UTP,38
+Germany,Europe,DUESSELDORF,39
+Tunisia,Middle East and Africa,Bizerte,40
+Tunisia,Middle East and Africa,HADRUMET,41
+Hungary,Europe,Budapest Business School - KVIK,42
+Hong Kong,Asia Pacific,PolyU,43
+South Korea,Asia Pacific,DWU,44
+Malaysia,Asia Pacific,"Universiti Putra Malaysia (UPM) , Serdang",45
+Taiwan,Asia Pacific,Taiwan NCHU,46
+Taiwan,Asia Pacific,Taiwan FJU,47
+South Korea,Asia Pacific,HIU,48
+Slovakia,Europe,BanskÃ¡ Bystrica,49
+South Korea,Asia Pacific,YSU,50
+The Netherlands,Europe,TILBURG,51
+Malaysia,Asia Pacific,"Universiti  Malaya (UM) , Kuala Lumpur",52
+Hungary,Europe,Budapest University - KÃ–ZGÃZ,53
+The Netherlands,Europe,AMSTERDAM,54
+Sweden,Europe,Sweden MC,55
+Austria,Europe,AUSTRIA MC,56
+Philippines,Asia Pacific,The Philippines [MC],57
+Jordan,Middle East and Africa,(Virtual Expansion) MC Jordan,58
+Hungary,Europe,MC Hungary,59
+South Korea,Asia Pacific,EWHA,60
+Turkey,Europe,ANKARA,61
+Greece,Europe,Piraeus (UniPi),62
+Bolivia,Americas,MC BOLIVIA,63
+Taiwan,Asia Pacific,Taiwan NTHU,64
+Sri Lanka,Asia Pacific,KANDY,65
+South Korea,Asia Pacific,HUFS(Hankuk University of Foreign Studies),66
+Azerbaijan,Europe,Baku Synergy,67
+Mexico,Americas,IPN,68
+Egypt,Middle East and Africa,GUC,69
+United Arab Emirates,Middle East and Africa,Dubai,70
+Germany,Europe,MUENCHEN,71
+Portugal,Europe,PORTO FEP,72
+Kazakhstan,Europe,Astana,73
+Malaysia,Asia Pacific,"University of Nottingham Malaysia Campus (UNMC) , Semenyih",74
+Taiwan,Asia Pacific,Taiwan MC,75
+Poland,Europe,MC Poland,76
+Mexico,Americas,Monterrey,77
+Sweden,Europe,LinkÃ¶ping (closed),78
+Kenya,Middle East and Africa,Kenya Expansion/MC,79
+Panama,Americas,CHIRIQUI,80
+Sweden,Europe,Lund (EXP),81
+The Netherlands,Europe,UTRECHT,82
+Mexico,Americas,Guadalajara,83
+Germany,Europe,HAMBURG,84
+Germany,Europe,BERLIN TU,85
+The Netherlands,Europe,GRONINGEN,86
+Germany,Europe,KOELN,87
+India,Asia Pacific,Mumbai,88
+Pakistan,Asia Pacific,LUMS,89
+India,Asia Pacific,Indore,90
+India,Asia Pacific,Chennai,91
+Italy,Europe,Roma Sapienza,92
+Switzerland,Europe,FRIBOURG,93
+India,Asia Pacific,Hyderabad,94
+Sri Lanka,Asia Pacific,RUHUNA,95
+India,Asia Pacific,Delhi IIT,96
+Pakistan,Asia Pacific,Lahore - Pak,97
+Egypt,Middle East and Africa,AAST In CAIRO,98
+India,Asia Pacific,Bengaluru,99
+India,Asia Pacific,Ahmedabad,100
+Hong Kong,Asia Pacific,HKU,101
+India,Asia Pacific,Navi Mumbai,102
+Egypt,Middle East and Africa,Helwan,103
+Egypt,Middle East and Africa,Cairo University,104
+India,Asia Pacific,Surat,105
+Kuwait,Middle East and Africa,Kout,106
+Greece,Europe,AUTH,107
+Turkey,Europe,ANTALYA,108
+Serbia,Europe,BELGRADE FON,109
+Romania,Europe,BUCURESTI,110
+The Netherlands,Europe,ROTTERDAM,111
+Serbia,Europe,MC Serbia,112
+Brazil,Americas,Brazil Virtual Expansions,113
+Germany,Europe,AACHEN,114
+Pakistan,Asia Pacific,IBA,115
+Brazil,Americas,RECIFE,116
+Pakistan,Asia Pacific,Islamabad,117
+Hong Kong,Asia Pacific,Member Committee,118
+Germany,Europe,FRANKFURT (MAIN),119
+Greece,Europe,ATHENS,120
+Colombia,Americas,CÃšCUTA,121
+The Netherlands,Europe,MAASTRICHT,122
+Denmark,Europe,Copenhagen,123
+Peru,Americas,Pacifico,124
+Brazil,Americas,FORTALEZA,125
+Brazil,Americas,CURITIBA,126
+Chile,Americas,MC CHILE,127
+Canada,Americas,HEC,128
+Canada,Americas,Toronto Metropolitan University,129
+Malaysia,Asia Pacific,"Taylor's University (TU) , Subang Jaya",130
+South Korea,Asia Pacific,SGU,131
+South Korea,Asia Pacific,SNU,132
+Romania,Europe,Cluj-Napoca,133
+India,Asia Pacific,M.A.H.E.,134
+Japan,Asia Pacific,NAGOYA UNIVERSITY,135
+Colombia,Americas,Javeriana,136
+Cambodia,Asia Pacific,LUCT,137
+Colombia,Americas,EXTERNADO,138
+Brazil,Americas,PORTO ALEGRE,139
+Romania,Europe,ROMANIA (National),140
+Cote D'Ivoire,Middle East and Africa,KORHOGO,141
+Vietnam,Asia Pacific,Hanoi,142
+Nepal,Asia Pacific,Kathmandu,143
+India,Asia Pacific,Delhi University,144
+India,Asia Pacific,Chandigarh,145
+Vietnam,Asia Pacific,Ho Chi Minh East,146
+Romania,Europe,TIMISOARA,147
+Mexico,Americas,Virtual Expansions MX,148
+Philippines,Asia Pacific,De La Salle University (LC),149
+Malaysia,Asia Pacific,"HELP University (HELP) , Shah Alam",150
+Sri Lanka,Asia Pacific,COLOMBO NORTH,151
+India,Asia Pacific,Ludhiana,152
+Romania,Europe,IASI,153
+Pakistan,Asia Pacific,NUST,154
+Vietnam,Asia Pacific,Can Tho,155
+Taiwan,Asia Pacific,Taiwan CCU,156
+Mainland of China,Asia Pacific,Beijing,157
+Germany,Europe,KARLSRUHE,158
+Kenya,Middle East and Africa,Kenyatta University,159
+Tunisia,Middle East and Africa,MEDINA,160
+Greece,Europe,UoM THESSALONIKI,161
+Mexico,Americas,ITAM,162
+Serbia,Europe,Metropolitan,163
+Serbia,Europe,Subotica,164
+Pakistan,Asia Pacific,Karachi,165
+Switzerland,Europe,MC - National Office Switzerland,166
+Czech Republic,Europe,BRNO,167
+Japan,Asia Pacific,The University of Tokyo,168
+Guatemala,Americas,MC Guatemala,169
+Colombia,Americas,MANIZALES,170
+Colombia,Americas,ANDES,171
+Colombia,Americas,UNINORTE,172
+Argentina,Americas,MC Argentina,173
+India,Asia Pacific,Pune,174
+Kenya,Middle East and Africa,JKUAT,175
+Turkey,Europe,KUTAHYA,176
+India,Asia Pacific,Jodhpur,177
+Sri Lanka,Asia Pacific,COLOMBO CENTRAL,178
+Cambodia,Asia Pacific,Phnom Penh,179
+Portugal,Europe,Portugal (National),180
+Dominican Republic,Americas,MC Dominican Republic,181
+Japan,Asia Pacific,DOSHISHA UNIVERSITY,182
+Turkey,Europe,ISPARTA,183
+Philippines,Asia Pacific,Ateneo de Manila University (LC),184
+Czech Republic,Europe,"MC Czech Republic, Prague",185
+Slovakia,Europe,Bratislava,186
+South Korea,Asia Pacific,CUK,187
+Tunisia,Middle East and Africa,Tacapes,188
+Sri Lanka,Asia Pacific,SLIIT,189
+Tunisia,Middle East and Africa,RUSPINA,190
+Serbia,Europe,KRAGUJEVAC,191
+South Korea,Asia Pacific,SMU,192
+Brazil,Americas,BELO HORIZONTE,193
+Serbia,Europe,Singidunum,194
+Czech Republic,Europe,OLOMOUC,195
+Morocco,Middle East and Africa,Fez,196
+Tunisia,Middle East and Africa,THYNA,197
+Sri Lanka,Asia Pacific,USJ,198
+Tunisia,Middle East and Africa,NABEL,199
+Japan,Asia Pacific,RITSUMEIKAN ASIA PACIFIC UNIVERSITY,200
+India,Asia Pacific,JAIPUR,201
+Japan,Asia Pacific,KEIO UNIVERSITY,202
+Egypt,Middle East and Africa,Tanta,203
+Vietnam,Asia Pacific,NEU,204
+Vietnam,Asia Pacific,Ho Chi Minh City South,205
+Philippines,Asia Pacific,University of the Philippines Diliman (LC),206
+Vietnam,Asia Pacific,Danang,207
+Thailand,Asia Pacific,Thammasat University,208
+Germany,Europe,LUENEBURG,209
+Cambodia,Asia Pacific,IFL,210
+Brazil,Americas,ABC,211
+Serbia,Europe,Belgrade Faculty of Economics (EF),212
+Czech Republic,Europe,PRAGUE,213
+United Kingdom,Europe,UCL,214
+Brazil,Americas,ARACAJU,215
+Italy,Europe,PoliTO,216
+Cambodia,Asia Pacific,Wat Phnom,217
+Egypt,Middle East and Africa,Menofia,218
+Serbia,Europe,NOVI SAD,219
+Germany,Europe,LEIPZIG,220
+Peru,Americas,PERU,221
+Brazil,Americas,BRASÃLIA,222
+Germany,Europe,GOETTINGEN,223
+India,Asia Pacific,Visakhapatnam,224
+Sri Lanka,Asia Pacific,NIBM,225
+Italy,Europe,MC Italy,226
+India,Asia Pacific,Patiala,227
+Cote D'Ivoire,Middle East and Africa,COCODY-ABIDJAN,228
+Egypt,Middle East and Africa,MUST,229
+Panama,Americas,AMADOR,230
+United Kingdom,Europe,WARWICK,231
+Taiwan,Asia Pacific,Taiwan NTPU,232
+Taiwan,Asia Pacific,Taiwan SCU,233
+Portugal,Europe,UMinho,234
+Morocco,Middle East and Africa,Agadir,235
+Brazil,Americas,FLORIANÃ“POLIS,236
+Cote D'Ivoire,Middle East and Africa,ABIDJAN  NORD,237
+Tunisia,Middle East and Africa,Carthage,238
+Azerbaijan,Europe,Baku Qafqaz,239
+Brazil,Americas,SALVADOR,240
+Singapore,Asia Pacific,NUS,241
+Canada,Americas,CALGARY,242
+Sweden,Europe,STOCKHOLM,243
+Italy,Europe,ITALIA,244
+Austria,Europe,VIENNA WU,245
+Hungary,Europe,Budapest Business School - PSZF,246
+Belgium,Europe,University of Antwerp (UA),247
+Lithuania,Europe,VILNIUS,248
+France,Europe,MC France,249
+Morocco,Middle East and Africa,Morocco (MC),250
+Colombia,Americas,EAFIT,251
+Morocco,Middle East and Africa,Casablanca,252
+Czech Republic,Europe,ÄŒZU Praha,253
+Serbia,Europe,NIS,254
+Czech Republic,Europe,PILSEN,255
+Poland,Europe,Wroclaw UT,256
+Singapore,Asia Pacific,SIM,257
+Philippines,Asia Pacific,De La Salle - College of St. Benilde,258
+United Kingdom,Europe,ABERDEEN,259
+Russia,Europe,REU (Moscow),260
+Hungary,Europe,Budapest Business School - KÃœLKER,261
+United States,Americas,UNITED STATES (MC),262
+Malaysia,Asia Pacific,"The University of Nottingham, Malaysia Campus (UNMC)",263
+United States,Americas,NORTHWESTERN,264
+Mexico,Americas,UP,265
+United Arab Emirates,Middle East and Africa,UAE (MC),266
+Hong Kong,Asia Pacific,CityU,267
+Poland,Europe,WROCLAW UE,268
+Argentina,Americas,Salta,269
+Italy,Europe,Bari,270
+Peru,Americas,Arequipa,271
+Egypt,Middle East and Africa,Suez,272
+Russia,Europe,"SPUEF, Saint-Petersburg",273
+United States,Americas,NEW YORK CITY,274
+Germany,Europe,NUERNBERG,275
+Rwanda,Middle East and Africa,Huye,276
+Malaysia,Asia Pacific,"Universiti Malaya (UM), Kuala Lumpur",277
+Tanzania,Middle East and Africa,KILIMANJARO,278
+Brazil,Americas,Belo Horizonte,279
+Switzerland,Europe,National Office Switzerland,280
+Morocco,Middle East and Africa,Kenitra,281
+Canada,Americas,UBC,282
+Sri Lanka,Asia Pacific,COLOMBO SOUTH,283
+Lithuania,Europe,VILNIUS ISM,284
+Slovakia,Europe,Comenius University,285
+Canada,Americas,Toronto,286
+Sweden,Europe,LinkÃ¶ping,287
+Greece,Europe,NKUA,288
+Nepal,Asia Pacific,Lumbini,289
+Greece,Europe,UNIVERSITY OF PATRAS,290
+Italy,Europe,Torino,291
+Italy,Europe,Pavia,292
+Croatia,Europe,SPLIT,293
+Turkey,Europe,AIESEC Turkey,294
+Norway,Europe,MC Norway,295
+Portugal,Europe,LISBOA CENTRO,296
+Switzerland,Europe,ZURICH,297
+Germany,Europe,BERLIN HU,298
+Lithuania,Europe,KTU,299
+Cameroon,Middle East and Africa,DSCHANG,300
+Pakistan,Asia Pacific,Lahore,301
+Sri Lanka,Asia Pacific,Ruhuna,302
+Spain,Europe,URL Barcelona,303
+Brazil,Americas,LIMEIRA,304
+Brazil,Americas,SAO CARLOS,305
+Ecuador,Americas,Expansiones Ecuador,306
+Colombia,Americas,BUCARAMANGA,307
+Egypt,Middle East and Africa,AAST Alexandria,308
+Morocco,Middle East and Africa,Tangier,309
+Australia,Asia Pacific,MC Australia,310
+Egypt,Middle East and Africa,Mansoura,311
+Russia,Europe,TYUMEN,312
+Mexico,Americas,Sinaloa,313
+Greece,Europe,Piraeus UNIPI (Athens),314
+Brazil,Americas,JOAO PESSOA,315
+Italy,Europe,Napoli Federico II,316
+Bulgaria,Europe,Sofia UNWE,317
+Bulgaria,Europe,MC Bulgaria,318
+Denmark,Europe,Denmark (National Office),319
+Ukraine,Europe,KYIV,320
+Brazil,Americas,SANTA MARIA,321
+Germany,Europe,HANNOVER,322
+Italy,Europe,Trento,323
+Singapore,Asia Pacific,National Singapore,324
+Romania,Europe,University of Bucharest,325
+Canada,Americas,OTTAWA,326
+Sweden,Europe,Lund,327
+The Netherlands,Europe,LEIDEN,328
+Egypt,Middle East and Africa,Damietta,329
+Germany,Europe,STUTTGART & HOHENHEIM,330
+Uganda,Middle East and Africa,UCU,331
+South Korea,Asia Pacific,KU,332
+Mexico,Americas,Toluca,333
+Belgium,Europe,Gent,334
+Austria,Europe,VIENNA UV,335
+Brazil,Americas,USP,336
+Austria,Europe,LINZ,337
+Brazil,Americas,GETÃšLIO VARGAS,338
+Canada,Americas,WATERLOO,339
+Germany,Europe,MUENSTER,340
+United Arab Emirates,Middle East and Africa,SHJ,341
+Belgium,Europe,ULB,342
+The Netherlands,Europe,DELFT,343
+Poland,Europe,LODZ,344
+Germany,Europe,BOCHUM,345
+Portugal,Europe,UMINHO,346
+Azerbaijan,Europe,MC Azerbaijan,347
+Rwanda,Middle East and Africa,AIESEC in Kigali,348
+Colombia,Americas,UdeA,349
+Brazil,Americas,UBERLÃ‚NDIA,350
+Brazil,Americas,MACKENZIE,351
+India,Asia Pacific,Kolkata,352
+Germany,Europe,MAINZ - WIESBADEN,353
+Canada,Americas,SFU,354
+Finland,Europe,National Office,355
+Poland,Europe,POZNAÅƒ,356
+Colombia,Americas,NEIVA,357
+Brazil,Americas,MARINGÃ,358
+Nigeria,Middle East and Africa,Ilorin,359
+Taiwan,Asia Pacific,Taiwan YZU,360
+Argentina,Americas,Mendoza,361
+Slovakia,Europe,Nitra,362
+Mainland of China,Asia Pacific,"Mainland of China, Membership Committee",363
+Austria,Europe,GRAZ,364
+The Netherlands,Europe,Wageningen,365
+Italy,Europe,Venezia,366
+United Arab Emirates,Middle East and Africa,Sharjah,367
+Thailand,Asia Pacific,Kasetsart University,368
+Mainland of China,Asia Pacific,Shenzhen,369
+Croatia,Europe,ZAGREB,370
+Poland,Europe,GDANSK UG,371
+Thailand,Asia Pacific,Chulalongkorn University,372
+Bosnia,Europe,SARAJEVO,373
+Georgia,Europe,TBILISI,374
+Thailand,Asia Pacific,Bangkok University,375
+Mainland of China,Asia Pacific,Chengdu,376
+Poland,Europe,KRAKOW,377
+United Arab Emirates,Middle East and Africa,UAE (MC)(Duplicate),378
+Mainland of China,Asia Pacific,Ningbo,379
+Taiwan,Asia Pacific,Taiwan NTU,380
+Egypt,Middle East and Africa,6th October University,381
+Egypt,Middle East and Africa,AUC,382
+Ecuador,Americas,Cuenca,383
+Italy,Europe,Bologna,384
+Mongolia,Asia Pacific,NUM,385
+Hong Kong,Asia Pacific,HKBU,386
+Canada,Americas,EDMONTON,387
+Tanzania,Middle East and Africa,MC Tanzania,388
+Taiwan,Asia Pacific,Taiwan NCKU,389
+Taiwan,Asia Pacific,Taiwan NCCU,390
+Nigeria,Middle East and Africa,Lagos,391
+Costa Rica,Americas,MC Costa Rica,392
+Argentina,Americas,San Juan Argentina,393
+Uganda,Middle East and Africa,KYAMBOGO,394
+Belgium,Europe,MC (BELGIUM),395
+Egypt,Middle East and Africa,Alexandria,396
+Mainland of China,Asia Pacific,"-Closed, SZ",397
+Mexico,Americas,Tec Monterrey,398
+Bolivia,Americas,LA PAZ,399
+Mexico,Americas,Puebla,400
+Mexico,Americas,UNAM,401
+Nepal,Asia Pacific,Kathmandu University,402
+Mainland of China,Asia Pacific,Guangzhou & Shenzhen,403
+Azerbaijan,Europe,Baku ADA,404
+Japan,Asia Pacific,SAINT PAUL'S UNIVERSITY,405
+Brazil,Americas,MC BRASIL,406
+Sri Lanka,Asia Pacific,NSBM,407
+India,Asia Pacific,Dehradun,408
+Egypt,Middle East and Africa,Zagazig,409
+Myanmar,Asia Pacific,MC Myanmar,410
+Mainland of China,Asia Pacific,"Mainland of China, Alumni",411
+Mainland of China,Asia Pacific,"Mainland of China, Member Committee",412
+Brazil,Americas,RIO DE JANEIRO,413
+Philippines,Asia Pacific,De La Salle University,414
+Thailand,Asia Pacific,Assumption University,415
+Brazil,Americas,PELOTAS,416
+Argentina,Americas,Buenos Aires,417
+Brazil,Americas,Maceio,418
+South Korea,Asia Pacific,PNU,419
+Malaysia,Asia Pacific,"Universiti Malaya (UM) , Kuala Lumpur",420
+Japan,Asia Pacific,WASEDA UNIVERSITY,421
+Romania,Europe,BRASOV,422
+India,Asia Pacific,"AIESEC in Jodhpur, INDIA",423
+Portugal,Europe,Lisboa Centro,424
+Tunisia,Middle East and Africa,SFAX,425
+Greece,Europe,UNIPI (Piraeus),426
+Philippines,Asia Pacific,University of the Philippines Los BaÃ±os,427
+Ghana,Middle East and Africa,KNUST,428
+Canada,Americas,UQAM,429
+Hong Kong,Asia Pacific,CUHK,430
+Japan,Asia Pacific,SHIGA UNIVERSITY,431
+Russia,Europe,RUSSIA (MC),432
+Nepal,Asia Pacific,Patan,433
+Bahrain,Middle East and Africa,MC Bahrain,434
+Romania,Europe,SIBIU,435
+Jordan,Middle East and Africa,MC Jordan,436
+Malaysia,Asia Pacific,MC Malaysia,437
+Philippines,Asia Pacific,University of the Philippines Diliman,438
+Philippines,Asia Pacific,Ateneo de Manila University,439
+Cote D'Ivoire,Middle East and Africa,ABIDJAN NORD,440
+Japan,Asia Pacific,KYOTO UNIVERSITY,441
+Mainland of China,Asia Pacific,Shanghai,442
+Kyrgyzstan,Europe,Bishkek,443
+Romania,Europe,GALATI,444
+Italy,Europe,Brescia,445
+Slovakia,Europe,MC Slovakia,446
+Colombia,Americas,Virtual Expansions Colombia,447
+India,Asia Pacific,Closed,448
+Tunisia,Middle East and Africa,TACAPES,449
+Sri Lanka,Asia Pacific,RAJARATA,450
+Japan,Asia Pacific,The University of Osaka,451
+India,Asia Pacific,Noida,452
+Sweden,Europe,Lund (closed),453
+Malaysia,Asia Pacific,Johor Bahru (JB),454
+Portugal,Europe,LourinhÃ£ (MC),455
+South Korea,Asia Pacific,SKKU,456
+South Korea,Asia Pacific,SWU,457
+Romania,Europe,Craiova,458
+Italy,Europe,Padova,459
+United States,Americas,WASHINGTON DC (LC),460
+Mongolia,Asia Pacific,MUST,461
+Ecuador,Americas,PUCE,462
+Uganda,Middle East and Africa,MUBS,463
+Kyrgyzstan,Europe,Impulse for Bishkek Leaders (IBL) (Closed),464
+Argentina,Americas,Santiago del Estero,465
+South Korea,Asia Pacific,INHA,466
+India,Asia Pacific,Jalandhar,467
+Denmark,Europe,Aarhus,468
+India,Asia Pacific,Vizag,469
+Japan,Asia Pacific,HOKKAIDO,470
+Mexico,Americas,QuerÃ©taro,471
+Germany,Europe,PADERBORN,472
+Thailand,Asia Pacific,MC (AIESEC in Thailand),473
+Jordan,Middle East and Africa,IRBID (expansion),474
+Japan,Asia Pacific,KWANSEI GAKUIN UNIVERSITY,475
+Japan,Asia Pacific,MEIJI UNIVERSITY,476
+Portugal,Europe,MC Portugal (National),477
+Azerbaijan,Europe,Expansion Sumgayit,478
+Bolivia,Americas,TARIJA,479
+Romania,Europe,CONSTANTA,480
+Mainland of China,Asia Pacific,#NAME?,481
+United Kingdom,Europe,EDINBURGH,482
+Malaysia,Asia Pacific,Kedah-Perlis (KP),483
+Armenia,Europe,YEREVAN,484
+Kenya,Middle East and Africa,UoN,485
+Serbia,Europe,LC Singidunum,486
+Jordan,Middle East and Africa,AMMAN,487
+India,Asia Pacific,Jaipur,488
+Italy,Europe,Milano,489
+Philippines,Asia Pacific,University of Santo Tomas (LC),490
+Japan,Asia Pacific,KOBE UNIVERSITY,491
+Germany,Europe,AIESEC in Germany,492

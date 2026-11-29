@@ -1,0 +1,14 @@
+reason_text,reason_id
+Partner is unresponsive,1
+The background is not suitable,2
+Skills are not suitable,3
+Incomplete/low quality of CV/profile,4
+Required citizenship not matching,5
+Position is filled,6
+Project is canceled,7
+Lack of professional experience,8
+Poor language proficiency,9
+EP is unresponsive,10
+Not Rejected,11
+Problem with the timeline or realization date,12
+No Reason,13
