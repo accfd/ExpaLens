@@ -31,6 +31,30 @@ const formatPercent = (num, decimals = 1) => {
   return Number(num).toFixed(decimals).replace('.', ',') + '%';
 };
 
+const REASON_LABELS_ID = {
+  'Partner is unresponsive': 'Mitra Tidak Merespons',
+  'Required citizenship not matching': 'Kewarganegaraan Tidak Sesuai',
+  'Position is filled': 'Posisi Sudah Terisi',
+  'The background is not suitable': 'Latar Belakang Tidak Sesuai',
+  'Skills are not suitable': 'Keahlian Tidak Sesuai',
+  'Incomplete/low quality of CV/profile': 'CV/Profil Tidak Lengkap atau Kurang Baik',
+  'Poor language proficiency': 'Kemampuan Bahasa Kurang Memadai',
+  'EP is unresponsive': 'Peserta Tidak Merespons',
+  'Problem with the timeline or realization date': 'Kendala Jadwal atau Tanggal Berangkat',
+  'Lack of professional experience': 'Kurang Pengalaman Profesional',
+  'Project is canceled': 'Proyek Dibatalkan',
+  'No Reason': 'Tanpa Keterangan Alasan',
+  'Not Rejected': 'Tidak Ditolak'
+};
+
+const translateReason = (reason) => REASON_LABELS_ID[reason] || reason;
+
+const translateActionDescription = (desc, rawTopReason) => {
+  if (!desc || !rawTopReason) return desc;
+  const translated = translateReason(rawTopReason);
+  return desc.replace(rawTopReason, translated);
+};
+
 export default function Rejections({ data, isLoading }) {
   if (isLoading && !data) {
     return (
@@ -41,15 +65,26 @@ export default function Rejections({ data, isLoading }) {
     );
   }
 
-  const topRejectionReasons = data?.top_rejection_reasons || [];
-  const reasonsByProduct = data?.reasons_by_product || [];
+  const topRejectionReasons = (data?.top_rejection_reasons || []).map((item) => ({
+    ...item,
+    reason_text: translateReason(item.reason_text)
+  }));
+  const reasonsByProduct = (data?.reasons_by_product || []).map((item) => ({
+    ...item,
+    reason_text: translateReason(item.reason_text)
+  }));
   const rejectionTrend = data?.rejection_trend || [];
-  const recommendedAction = data?.recommended_action || {
+  const rawAction = data?.recommended_action || {
     top_reason: 'Tidak ada penolakan terdeteksi',
     affected_percentage: 0,
     priority_level: 'Rendah',
     action_title: 'Monitoring Terjadwal',
     action_description: 'Pantau secara berkala proses seleksi pelamar.'
+  };
+  const recommendedAction = {
+    ...rawAction,
+    top_reason: translateReason(rawAction.top_reason),
+    action_description: translateActionDescription(rawAction.action_description, rawAction.top_reason)
   };
 
   return (
