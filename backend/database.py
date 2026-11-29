@@ -595,11 +595,14 @@ def get_rejections_data(years=None, products=None, statuses=None, regions=None, 
     rej_filter = "r.reason_text != 'Not Rejected'"
     where_rej = f"{where_sql} AND {rej_filter}" if where_sql else f"WHERE {rej_filter}"
     
-    # 1. Top Rejection Reasons
+    # 1. Top Rejection Reasons (sekaligus rincian per program GTa, GTe, GV)
     q_top = f"""
     SELECT 
         r.reason_text,
-        COUNT(f.apl_id) as total_cases
+        COUNT(f.apl_id) as total_cases,
+        COUNT(CASE WHEN p.product_name = 'GTa' THEN 1 END) as gta_cases,
+        COUNT(CASE WHEN p.product_name = 'GTe' THEN 1 END) as gte_cases,
+        COUNT(CASE WHEN p.product_name = 'GV (New)' THEN 1 END) as gv_cases
     FROM fact_exchange_application f
     JOIN dim_date d ON f.applied_date_id = d.date_id
     JOIN dim_product p ON f.product_id = p.product_id
@@ -657,7 +660,10 @@ def get_rejections_data(years=None, products=None, statuses=None, regions=None, 
             "rank": rank,
             "reason_text": row["reason_text"],
             "total_cases": int(row["total_cases"]),
-            "percentage": round((row["total_cases"] / total_rej * 100), 1)
+            "gta_cases": int(row["gta_cases"]),
+            "gte_cases": int(row["gte_cases"]),
+            "gv_cases": int(row["gv_cases"]),
+            "percentage": round(float(row["total_cases"] / total_rej * 100), 1)
         })
         
     # Pivot reasons by product

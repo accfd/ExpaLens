@@ -121,23 +121,30 @@ export default function Rejections({ data, isLoading }) {
         </div>
       </section>
 
-      {/* BARIS 2: TOP REJECTION REASONS BAR CHART */}
+      {/* BARIS 2: TOP REJECTION REASONS STACKED BY PRODUCT BAR CHART */}
       <section className="bg-white rounded-2xl p-6 shadow-xs border border-slate-200">
-        <div className="pb-3 border-b border-slate-100 mb-4">
-          <h3 className="text-base font-bold text-slate-900">
-            Peringkat Alasan Penolakan Peserta
-          </h3>
-          <p className="text-xs text-slate-500 mt-0.5">
-            Distribusi 10 alasan penolakan aplikasi pelamar paling sering terjadi di CRM Expa.
-          </p>
+        <div className="pb-3 border-b border-slate-100 mb-4 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <div>
+            <h3 className="text-base font-bold text-slate-900">
+              Peringkat Alasan Penolakan Peserta Berdasarkan Program
+            </h3>
+            <p className="text-xs text-slate-500 mt-0.5">
+              Distribusi 10 alasan penolakan terbanyak beserta komposisi lini produk (GTa, GTe, GV).
+            </p>
+          </div>
+          <div className="flex items-center gap-3 text-[11px] font-semibold text-slate-600">
+            <span className="flex items-center gap-1.5"><span className="w-2.5 h-2.5 rounded-xs bg-[#0A8EA0]"></span>GTa</span>
+            <span className="flex items-center gap-1.5"><span className="w-2.5 h-2.5 rounded-xs bg-[#F48924]"></span>GTe</span>
+            <span className="flex items-center gap-1.5"><span className="w-2.5 h-2.5 rounded-xs bg-[#F85A40]"></span>GV</span>
+          </div>
         </div>
 
-        <div className="h-[400px] w-full mt-2">
+        <div className="h-[420px] w-full mt-2">
           <ResponsiveContainer width="100%" height="100%">
             <BarChart
               layout="vertical"
               data={topRejectionReasons}
-              margin={{ top: 10, right: 56, left: 12, bottom: 10 }}
+              margin={{ top: 10, right: 64, left: 12, bottom: 10 }}
               barCategoryGap="24%"
             >
               <CartesianGrid strokeDasharray="3 3" stroke="#F1F5F9" horizontal={false} />
@@ -157,79 +164,54 @@ export default function Rejections({ data, isLoading }) {
                 axisLine={{ stroke: '#CBD5E1' }}
                 tickLine={false}
               />
-              <Tooltip formatter={(val) => [formatNumber(val) + ' Kasus', 'Jumlah']} contentStyle={{ backgroundColor: '#FFFFFF', borderRadius: '12px', border: '1px solid #E2E8F0', fontSize: '12px' }} />
-              <Bar dataKey="total_cases" name="Kasus Penolakan" fill="#EF4444" radius={[0, 6, 6, 0]} barSize={22}>
-                <LabelList dataKey="total_cases" position="right" formatter={(val) => formatNumber(val)} style={{ fontSize: '11px', fill: '#EF4444', fontWeight: 'bold' }} />
+              <Tooltip
+                formatter={(val, name) => [formatNumber(val) + ' Kasus', name]}
+                contentStyle={{ backgroundColor: '#FFFFFF', borderRadius: '12px', border: '1px solid #E2E8F0', fontSize: '12px' }}
+              />
+              <Bar dataKey="gta_cases" name="Global Talent (GTa)" stackId="prod" fill="#0A8EA0" barSize={22} />
+              <Bar dataKey="gte_cases" name="Global Teacher (GTe)" stackId="prod" fill="#F48924" barSize={22} />
+              <Bar dataKey="gv_cases" name="Global Volunteer (GV)" stackId="prod" fill="#F85A40" radius={[0, 6, 6, 0]} barSize={22}>
+                <LabelList
+                  dataKey="total_cases"
+                  position="right"
+                  formatter={(val) => formatNumber(val)}
+                  style={{ fontSize: '11px', fill: '#334155', fontWeight: 'bold' }}
+                />
               </Bar>
             </BarChart>
           </ResponsiveContainer>
         </div>
+
+        <div className="pt-3 mt-2 border-t border-slate-100 text-xs text-slate-500">
+          <span>Global Talent (GTa) mendominasi kasus penolakan akibat ketatnya kriteria kualifikasi perusahaan mitra.</span>
+        </div>
       </section>
 
-      {/* BARIS 3: SEBARAN PER PRODUK & TREN FLUKTUASI BULANAN */}
-      <section className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-        <div className="lg:col-span-7 bg-white rounded-2xl p-6 shadow-xs border border-slate-200 flex flex-col justify-between">
-          <div className="pb-3 border-b border-slate-100">
-            <h3 className="text-base font-bold text-slate-900">
-              Penyebab Penolakan Berdasarkan Program Pertukaran
-            </h3>
-            <p className="text-xs text-slate-500 mt-0.5">
-              Komposisi kasus per lini produk (GTa, GTe, GV).
-            </p>
-          </div>
-
-          <div className="h-72 w-full mt-4">
-            <ResponsiveContainer width="100%" height="100%">
-              <BarChart data={reasonsByProduct} margin={{ top: 20, right: 20, left: 0, bottom: 20 }}>
-                <CartesianGrid strokeDasharray="3 3" stroke="#F1F5F9" vertical={false} />
-                <XAxis
-                  dataKey="reason_text"
-                  tick={{ fill: '#334155', fontSize: 10, fontWeight: 'bold' }}
-                  axisLine={{ stroke: '#CBD5E1' }}
-                  tickLine={false}
-                  angle={-15}
-                  textAnchor="end"
-                />
-                <YAxis tick={{ fill: '#64748B', fontSize: 11 }} axisLine={false} tickLine={false} />
-                <Tooltip formatter={(val, name) => [formatNumber(val) + ' Kasus', name]} contentStyle={{ backgroundColor: '#FFFFFF', borderRadius: '12px', border: '1px solid #E2E8F0', fontSize: '12px' }} />
-                <Legend wrapperStyle={{ fontSize: '11px', paddingTop: '10px' }} />
-                <Bar dataKey="GTa" name="Global Talent (GTa)" stackId="a" fill="#0A8EA0" />
-                <Bar dataKey="GTe" name="Global Teacher (GTe)" stackId="a" fill="#F48924" />
-                <Bar dataKey="GV (New)" name="Global Volunteer (GV)" stackId="a" fill="#F85A40" radius={[4, 4, 0, 0]} />
-              </BarChart>
-            </ResponsiveContainer>
-          </div>
-
-          <div className="pt-3 border-t border-slate-100 text-xs text-slate-500">
-            <span>GTa memiliki kasus terbanyak akibat kriteria kualifikasi profil perusahaan mitra.</span>
-          </div>
+      {/* BARIS 3: TREN FLUKTUASI PENOLAKAN BULANAN (FULL WIDTH) */}
+      <section className="bg-white rounded-2xl p-6 shadow-xs border border-slate-200 flex flex-col justify-between">
+        <div className="pb-3 border-b border-slate-100">
+          <h3 className="text-base font-bold text-slate-900">
+            Fluktuasi Penolakan Bulanan
+          </h3>
+          <p className="text-xs text-slate-500 mt-0.5">
+            Tren jumlah penolakan aplikasi pelamar dari waktu ke waktu.
+          </p>
         </div>
 
-        <div className="lg:col-span-5 bg-white rounded-2xl p-6 shadow-xs border border-slate-200 flex flex-col justify-between">
-          <div className="pb-3 border-b border-slate-100">
-            <h3 className="text-base font-bold text-slate-900">
-              Fluktuasi Penolakan Bulanan
-            </h3>
-            <p className="text-xs text-slate-500 mt-0.5">
-              Tren jumlah penolakan aplikasi dari waktu ke waktu.
-            </p>
-          </div>
+        <div className="h-72 w-full mt-4">
+          <ResponsiveContainer width="100%" height="100%">
+            <LineChart data={rejectionTrend} margin={{ top: 10, right: 20, left: 0, bottom: 0 }}>
+              <CartesianGrid strokeDasharray="3 3" stroke="#F1F5F9" vertical={false} />
+              <XAxis dataKey="year_month" tick={{ fill: '#64748B', fontSize: 10 }} axisLine={{ stroke: '#CBD5E1' }} tickLine={false} />
+              <YAxis tickFormatter={(val) => formatNumber(val)} tick={{ fill: '#64748B', fontSize: 11 }} axisLine={false} tickLine={false} />
+              <Tooltip formatter={(val) => [formatNumber(val) + ' Penolakan', 'Jumlah']} contentStyle={{ backgroundColor: '#FFFFFF', borderRadius: '12px', border: '1px solid #E2E8F0', fontSize: '12px' }} />
+              <Line type="monotone" dataKey="rejected_cases" stroke="#EF4444" strokeWidth={2.5} dot={false} />
+            </LineChart>
+          </ResponsiveContainer>
+        </div>
 
-          <div className="h-72 w-full mt-4">
-            <ResponsiveContainer width="100%" height="100%">
-              <LineChart data={rejectionTrend} margin={{ top: 10, right: 10, left: -10, bottom: 0 }}>
-                <CartesianGrid strokeDasharray="3 3" stroke="#F1F5F9" vertical={false} />
-                <XAxis dataKey="year_month" tick={{ fill: '#64748B', fontSize: 10 }} axisLine={{ stroke: '#CBD5E1' }} tickLine={false} />
-                <YAxis tick={{ fill: '#64748B', fontSize: 11 }} axisLine={false} tickLine={false} />
-                <Tooltip formatter={(val) => [formatNumber(val) + ' Penolakan', 'Jumlah']} contentStyle={{ backgroundColor: '#FFFFFF', borderRadius: '12px', border: '1px solid #E2E8F0', fontSize: '12px' }} />
-                <Line type="monotone" dataKey="rejected_cases" stroke="#EF4444" strokeWidth={2.5} dot={false} />
-              </LineChart>
-            </ResponsiveContainer>
-          </div>
-
-          <div className="pt-3 border-t border-slate-100 text-xs text-slate-500">
-            <span>Peningkatan penolakan berbanding lurus dengan musim puncak pendaftaran.</span>
-          </div>
+        <div className="pt-3 border-t border-slate-100 text-xs text-slate-500">
+          <span>Peningkatan jumlah penolakan berbanding lurus dengan lonjakan pendaftaran pada musim puncak.</span>
         </div>
       </section>
     </div>
