@@ -97,25 +97,34 @@ export default function Rejections({ data, isLoading }) {
           </p>
         </div>
 
-        <div className="h-80 w-full mt-2">
+        <div className="h-[400px] w-full mt-2">
           <ResponsiveContainer width="100%" height="100%">
             <BarChart
               layout="vertical"
               data={topRejectionReasons}
-              margin={{ top: 10, right: 30, left: 100, bottom: 10 }}
+              margin={{ top: 10, right: 56, left: 12, bottom: 10 }}
+              barCategoryGap="24%"
             >
               <CartesianGrid strokeDasharray="3 3" stroke="#F1F5F9" horizontal={false} />
-              <XAxis type="number" tick={{ fill: '#64748B', fontSize: 11 }} axisLine={false} tickLine={false} />
+              <XAxis
+                type="number"
+                tickFormatter={(val) => formatNumber(val)}
+                tick={{ fill: '#64748B', fontSize: 11 }}
+                axisLine={false}
+                tickLine={false}
+              />
               <YAxis
                 type="category"
                 dataKey="reason_text"
-                tick={{ fill: '#334155', fontSize: 11, fontWeight: 'bold' }}
+                width={235}
+                interval={0}
+                tick={{ fill: '#334155', fontSize: 11, fontWeight: 600 }}
                 axisLine={{ stroke: '#CBD5E1' }}
                 tickLine={false}
               />
               <Tooltip formatter={(val) => [formatNumber(val) + ' Kasus', 'Jumlah']} contentStyle={{ backgroundColor: '#FFFFFF', borderRadius: '12px', border: '1px solid #E2E8F0', fontSize: '12px' }} />
-              <Bar dataKey="total_cases" name="Kasus Penolakan" fill="#EF4444" radius={[0, 4, 4, 0]}>
-                <LabelList dataKey="total_cases" position="right" style={{ fontSize: '10px', fill: '#EF4444', fontWeight: 'bold' }} />
+              <Bar dataKey="total_cases" name="Kasus Penolakan" fill="#EF4444" radius={[0, 6, 6, 0]} barSize={22}>
+                <LabelList dataKey="total_cases" position="right" formatter={(val) => formatNumber(val)} style={{ fontSize: '11px', fill: '#EF4444', fontWeight: 'bold' }} />
               </Bar>
             </BarChart>
           </ResponsiveContainer>
