@@ -50,6 +50,23 @@ export default function Overview({ data, isLoading }) {
   const productBreakdown = data?.product_breakdown || [];
   const programPerformance = data?.achievements || [];
 
+  // Perhitungan lebar bar dinamis (Skala logaritmik proporsional terhadap volume aktual)
+  // Menjamin jika jumlah peserta sama (misal Realized = 1.224 dan Finished = 1.224), maka lebarnya 100% SAMA PANJANG
+  const rawCounts = [totalApps, totalAccepted, totalApproved, totalRealized, totalFinished];
+  const maxCount = Math.max(...rawCounts, 1);
+  const minCount = Math.min(...rawCounts.filter(c => c > 0), 1);
+  const maxLog = Math.log(maxCount);
+  const minLog = Math.log(minCount);
+
+  const getDynamicWidth = (count) => {
+    if (count <= 0) return 38;
+    if (maxLog === minLog) return 100;
+    // Skala logaritmik rentang lebar 42% (terkecil) sampai 100% (terbesar)
+    const logVal = Math.log(count);
+    const calculated = 42 + ((logVal - minLog) / (maxLog - minLog)) * (100 - 42);
+    return Math.round(calculated);
+  };
+
   // Alur Retensi 5 Tahapan Resmi Funnel
   const funnelSteps = [
     {
@@ -58,7 +75,7 @@ export default function Overview({ data, isLoading }) {
       stageLabel: 'Pendaftaran Awal',
       count: totalApps,
       retention: 100.0,
-      widthPercent: 100,
+      widthPercent: getDynamicWidth(totalApps),
       bgColor: 'bg-[#037EF3]',
       textColor: 'text-[#037EF3]',
       borderColor: 'border-blue-200',
@@ -70,7 +87,7 @@ export default function Overview({ data, isLoading }) {
       stageLabel: 'Lolos Seleksi Berkas & Wawancara',
       count: totalAccepted,
       retention: totalApps > 0 ? (totalAccepted / totalApps) * 100 : 0,
-      widthPercent: 82,
+      widthPercent: getDynamicWidth(totalAccepted),
       bgColor: 'bg-[#0A8EA0]',
       textColor: 'text-[#0A8EA0]',
       borderColor: 'border-teal-200',
@@ -82,7 +99,7 @@ export default function Overview({ data, isLoading }) {
       stageLabel: 'Pembayaran Biaya & TTD Kontrak',
       count: totalApproved,
       retention: totalApps > 0 ? (totalApproved / totalApps) * 100 : 0,
-      widthPercent: 66,
+      widthPercent: getDynamicWidth(totalApproved),
       bgColor: 'bg-[#0A2540]',
       textColor: 'text-[#0A2540]',
       borderColor: 'border-slate-300',
@@ -94,7 +111,7 @@ export default function Overview({ data, isLoading }) {
       stageLabel: 'Peserta Berangkat ke Luar Negeri',
       count: totalRealized,
       retention: totalApps > 0 ? (totalRealized / totalApps) * 100 : 0,
-      widthPercent: 50,
+      widthPercent: getDynamicWidth(totalRealized),
       bgColor: 'bg-[#F48924]',
       textColor: 'text-[#F48924]',
       borderColor: 'border-orange-200',
@@ -106,7 +123,7 @@ export default function Overview({ data, isLoading }) {
       stageLabel: 'Menyelesaikan Masa Program',
       count: totalFinished,
       retention: totalApps > 0 ? (totalFinished / totalApps) * 100 : 0,
-      widthPercent: 38,
+      widthPercent: getDynamicWidth(totalFinished),
       bgColor: 'bg-[#10B981]',
       textColor: 'text-[#10B981]',
       borderColor: 'border-emerald-200',
