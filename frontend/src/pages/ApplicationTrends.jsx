@@ -7,8 +7,6 @@ import {
   Users
 } from 'lucide-react';
 import {
-  LineChart,
-  Line,
   AreaChart,
   Area,
   BarChart,
@@ -35,7 +33,7 @@ const formatPercent = (num, decimals = 1) => {
 export default function ApplicationTrends({ data, isLoading }) {
   if (isLoading && !data) {
     return (
-      <div className="flex flex-col items-center justify-center min-h-[60vh] gap-3 text-slate-500">
+      <div className="flex flex-col items-center justify-center min-h-[60vh] gap-3 text-slate-500 font-sans">
         <div className="w-8 h-8 border-4 border-[#037EF3] border-t-transparent rounded-full animate-spin"></div>
         <p className="text-sm font-semibold">Memuat analisis tren pendaftaran...</p>
       </div>
@@ -65,7 +63,10 @@ export default function ApplicationTrends({ data, isLoading }) {
       if (parts.length === 2) {
         const yr = parts[0];
         const mIdx = parseInt(parts[1], 10) - 1;
-        const idMonths = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
+        const idMonths = [
+          'Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni',
+          'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'
+        ];
         if (mIdx >= 0 && mIdx < 12) {
           return `${idMonths[mIdx]} ${yr}`;
         }
@@ -90,9 +91,6 @@ export default function ApplicationTrends({ data, isLoading }) {
   const dominantDurationPct = totalDuration > 0 
     ? ((isLongTermDominant ? totalLongTerm : totalShortTerm) / totalDuration) * 100 
     : 0;
-  const dominantDurationDesc = isLongTermDominant 
-    ? 'Durasi Program Minimal 12 Minggu' 
-    : 'Durasi Program Kurang dari 12 Minggu';
 
   // 2. Heatmap Matriks Seasonality
   const maxSeasonalityVal = seasonalityMatrix.reduce((max, cur) => Math.max(max, cur.total_apps || 0), 1);
@@ -103,16 +101,18 @@ export default function ApplicationTrends({ data, isLoading }) {
     if (!val || val === 0) return 'bg-slate-50 text-slate-300';
     const ratio = val / maxSeasonalityVal;
     if (ratio > 0.75) return 'bg-[#037EF3] text-white font-black';
-    if (ratio > 0.50) return 'bg-blue-400 text-white font-bold';
-    if (ratio > 0.25) return 'bg-blue-200 text-blue-900 font-semibold';
-    return 'bg-blue-50 text-blue-800';
+    if (ratio > 0.50) return 'bg-[#60A5FA] text-white font-bold';
+    if (ratio > 0.25) return 'bg-[#BFDBFE] text-slate-800 font-semibold';
+    return 'bg-blue-50 text-slate-700';
   };
 
   return (
-    <div className="space-y-5">
+    <div className="space-y-4 font-sans text-slate-800">
       {/* =========================================================================
-          BARIS 1: KARTU SOROTAN METRIK TREN (QUICK HIGHLIGHTS - 4 KARTU)
+          LAYAR PERTAMA (ABOVE THE FOLD): 4 KARTU HIGHLIGHT & STACKED AREA CHART
       ========================================================================= */}
+      
+      {/* Baris 1: Kartu Sorotan Metrik Tren */}
       <section className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         {/* Kartu 1: Total Pendaftar Terdata */}
         <div className="bg-white rounded-2xl p-4 sm:p-5 shadow-xs border border-slate-200 flex flex-col justify-between">
@@ -129,7 +129,7 @@ export default function ApplicationTrends({ data, isLoading }) {
               {formatNumber(totalApplicants)}
             </div>
             <p className="text-xs text-slate-500 mt-0.5">
-              Kumulatif Aplikasi Periode 2021–2025
+              Kumulatif Aplikasi Terdata 5 Tahun Kalender
             </p>
           </div>
           <div className="pt-2.5 border-t border-slate-100 flex items-center justify-between">
@@ -137,7 +137,7 @@ export default function ApplicationTrends({ data, isLoading }) {
               Basis CRM Expa
             </span>
             <span className="text-xs font-semibold text-slate-500">
-              5 Tahun Rekaman
+              Periode 2021–2025
             </span>
           </div>
         </div>
@@ -157,7 +157,7 @@ export default function ApplicationTrends({ data, isLoading }) {
               {formatPeakMonth(peakMonth)}
             </div>
             <p className="text-xs text-slate-500 mt-0.5">
-              All-Time Peak Volume Pendaftaran
+              Rekor Volume Pendaftaran Bulanan Terbanyak
             </p>
           </div>
           <div className="pt-2.5 border-t border-slate-100 flex items-center justify-between">
@@ -185,7 +185,7 @@ export default function ApplicationTrends({ data, isLoading }) {
               {topProduct?.product_name || 'Global Talent'}
             </div>
             <p className="text-xs text-slate-500 mt-0.5">
-              Program Pertukaran Terfavorit
+              Program Pertukaran Paling Banyak Diminati
             </p>
           </div>
           <div className="pt-2.5 border-t border-slate-100 flex items-center justify-between">
@@ -213,7 +213,7 @@ export default function ApplicationTrends({ data, isLoading }) {
               {dominantDurationName}
             </div>
             <p className="text-xs text-slate-500 mt-0.5">
-              {dominantDurationDesc}
+              Didorong Dominasi Produk Profesional (GTa & GTe)
             </p>
           </div>
           <div className="pt-2.5 border-t border-slate-100 flex items-center justify-between">
@@ -227,101 +227,176 @@ export default function ApplicationTrends({ data, isLoading }) {
         </div>
       </section>
 
-      {/* =========================================================================
-          BARIS 2: DINAMIKA DERET WAKTU (TIME-SERIES DYNAMICS - BERDAMPINGAN)
-      ========================================================================= */}
-      <section className="grid grid-cols-1 lg:grid-cols-12 gap-5">
-        {/* Kolom Kiri (Lebar 7/12): Tren Pendaftaran Bulanan */}
-        <div className="lg:col-span-7 bg-white rounded-2xl p-5 sm:p-6 shadow-xs border border-slate-200 flex flex-col justify-between">
-          <div className="pb-3 border-b border-slate-100">
+      {/* Baris 2: Dinamika Komposisi Status Peserta Bulanan (Visualisasi Inti 1 - Lebar Penuh 12/12) */}
+      <section className="bg-white rounded-2xl p-5 sm:p-6 shadow-xs border border-slate-200 flex flex-col justify-between">
+        <div className="pb-3 border-b border-slate-100 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+          <div>
             <h3 className="text-base font-bold text-slate-900">
-              Tren Pendaftaran Bulanan
+              Dinamika Komposisi Status Peserta Bulanan
             </h3>
             <p className="text-xs text-slate-500 mt-0.5">
-              Kurva dinamika volume pendaftar pertukaran pemuda periode 2021–2025.
+              Analisis deret waktu pendaftaran bulanan serta komposisi status Accepted, Finished, dan Rejected (2021–2025).
             </p>
           </div>
-
-          <div className="h-72 w-full mt-4">
-            <ResponsiveContainer width="100%" height="100%">
-              <LineChart data={monthlyTrend} margin={{ top: 10, right: 20, left: 0, bottom: 0 }}>
-                <CartesianGrid strokeDasharray="3 3" stroke="#F1F5F9" vertical={false} />
-                <XAxis
-                  dataKey="year_month"
-                  tick={{ fill: '#64748B', fontSize: 10 }}
-                  axisLine={{ stroke: '#CBD5E1' }}
-                  tickLine={false}
-                />
-                <YAxis
-                  tick={{ fill: '#64748B', fontSize: 11 }}
-                  axisLine={false}
-                  tickLine={false}
-                />
-                <Tooltip
-                  formatter={(value) => [formatNumber(value) + ' Pendaftar', 'Total']}
-                  contentStyle={{
-                    backgroundColor: '#FFFFFF',
-                    borderRadius: '12px',
-                    border: '1px solid #E2E8F0',
-                    fontSize: '12px'
-                  }}
-                />
-                <Line
-                  type="monotone"
-                  dataKey="total_apps"
-                  stroke="#037EF3"
-                  strokeWidth={3}
-                  dot={{ r: 2, fill: '#037EF3' }}
-                  activeDot={{ r: 6, fill: '#0A2540' }}
-                />
-              </LineChart>
-            </ResponsiveContainer>
-          </div>
-
-          <div className="pt-3 border-t border-slate-100 flex items-center justify-between text-xs text-slate-500">
-            <span>Menangkap tren makro kenaikan dan penurunan minat pelamar.</span>
-            <span className="font-semibold text-slate-700">Sumbu X: Tahun-Bulan</span>
+          <div className="flex items-center gap-3 text-xs">
+            <span className="flex items-center gap-1.5 font-medium text-slate-600">
+              <span className="w-2.5 h-2.5 rounded-full bg-[#BFDBFE] border border-[#037EF3]"></span>
+              Accepted
+            </span>
+            <span className="flex items-center gap-1.5 font-medium text-slate-600">
+              <span className="w-2.5 h-2.5 rounded-full bg-[#A7F3D0] border border-[#10B981]"></span>
+              Finished
+            </span>
+            <span className="flex items-center gap-1.5 font-medium text-slate-600">
+              <span className="w-2.5 h-2.5 rounded-full bg-[#FECDD3] border border-[#F43F5E]"></span>
+              Rejected
+            </span>
           </div>
         </div>
 
-        {/* Kolom Kanan (Lebar 5/12): Dinamika Komposisi Status Peserta */}
-        <div className="lg:col-span-5 bg-white rounded-2xl p-5 sm:p-6 shadow-xs border border-slate-200 flex flex-col justify-between">
-          <div className="pb-3 border-b border-slate-100">
-            <h3 className="text-base font-bold text-slate-900">
-              Dinamika Komposisi Status Peserta
-            </h3>
-            <p className="text-xs text-slate-500 mt-0.5">
-              Perbandingan bulanan peserta Accepted, Finished, dan Rejected.
-            </p>
-          </div>
+        <div className="h-64 sm:h-72 w-full mt-3">
+          <ResponsiveContainer width="100%" height="100%">
+            <AreaChart data={statusDynamics} margin={{ top: 10, right: 15, left: -5, bottom: 0 }}>
+              <CartesianGrid strokeDasharray="3 3" stroke="#F1F5F9" vertical={false} />
+              <XAxis
+                dataKey="year_month"
+                tick={{ fill: '#64748B', fontSize: 10 }}
+                axisLine={{ stroke: '#CBD5E1' }}
+                tickLine={false}
+              />
+              <YAxis
+                tick={{ fill: '#64748B', fontSize: 11 }}
+                axisLine={false}
+                tickLine={false}
+              />
+              <Tooltip
+                formatter={(val, name) => [formatNumber(val) + ' Peserta', name]}
+                contentStyle={{
+                  backgroundColor: '#FFFFFF',
+                  borderRadius: '12px',
+                  border: '1px solid #E2E8F0',
+                  fontSize: '12px',
+                  boxShadow: '0 4px 6px -1px rgba(0, 0, 0, 0.1)'
+                }}
+              />
+              <Legend wrapperStyle={{ fontSize: '11px', paddingTop: '8px' }} />
+              {/* Lapisan 1: Rejected di dasar */}
+              <Area
+                type="monotone"
+                dataKey="rejected"
+                name="Ditolak (Rejected)"
+                stackId="1"
+                stroke="#F43F5E"
+                strokeWidth={1.5}
+                fill="#FECDD3"
+              />
+              {/* Lapisan 2: Accepted di tengah */}
+              <Area
+                type="monotone"
+                dataKey="accepted"
+                name="Diterima (Accepted)"
+                stackId="1"
+                stroke="#037EF3"
+                strokeWidth={1.5}
+                fill="#BFDBFE"
+              />
+              {/* Lapisan 3: Finished teratas */}
+              <Area
+                type="monotone"
+                dataKey="finished"
+                name="Selesai (Finished)"
+                stackId="1"
+                stroke="#10B981"
+                strokeWidth={1.5}
+                fill="#A7F3D0"
+              />
+            </AreaChart>
+          </ResponsiveContainer>
+        </div>
 
-          <div className="h-72 w-full mt-4">
-            <ResponsiveContainer width="100%" height="100%">
-              <AreaChart data={statusDynamics} margin={{ top: 10, right: 10, left: -10, bottom: 0 }}>
-                <CartesianGrid strokeDasharray="3 3" stroke="#F1F5F9" vertical={false} />
-                <XAxis dataKey="year_month" tick={{ fill: '#64748B', fontSize: 10 }} axisLine={{ stroke: '#CBD5E1' }} tickLine={false} />
-                <YAxis tick={{ fill: '#64748B', fontSize: 11 }} axisLine={false} tickLine={false} />
-                <Tooltip
-                  formatter={(val, name) => [formatNumber(val) + ' Peserta', name]}
-                  contentStyle={{ backgroundColor: '#FFFFFF', borderRadius: '12px', border: '1px solid #E2E8F0', fontSize: '12px' }}
-                />
-                <Legend wrapperStyle={{ fontSize: '11px', paddingTop: '8px' }} />
-                <Area type="monotone" dataKey="accepted" name="Accepted" stackId="1" stroke="#037EF3" fill="#BFDBFE" />
-                <Area type="monotone" dataKey="finished" name="Finished" stackId="1" stroke="#10B981" fill="#A7F3D0" />
-                <Area type="monotone" dataKey="rejected" name="Rejected" stackId="1" stroke="#EF4444" fill="#FECDD3" />
-              </AreaChart>
-            </ResponsiveContainer>
-          </div>
-
-          <div className="pt-3 border-t border-slate-100 text-xs text-slate-500">
-            <span>Memantau rasio keberhasilan seleksi terhadap penolakan.</span>
-          </div>
+        <div className="pt-3 border-t border-slate-100 flex items-center justify-between text-xs text-slate-500">
+          <span>Memantau tren volume pendaftar makro sekaligus rasio penerimaan terhadap penolakan aplikasi.</span>
+          <span className="font-semibold text-slate-700">Periode: Januari 2021 – Desember 2025</span>
         </div>
       </section>
 
       {/* =========================================================================
-          BARIS 3: PERTUMBUHAN TAHUNAN & PREFERENSI DURASI PROGRAM
+          LAYAR KEDUA (BELOW THE FOLD): POLA MUSIMAN & PERTUMBUHAN PRODUK
       ========================================================================= */}
+      
+      {/* Baris 3: Pola Musiman Pendaftaran (Visualisasi Inti 2 - Lebar Penuh 12/12) */}
+      <section className="pt-8 mt-6 border-t border-slate-200">
+        <div className="bg-white rounded-2xl p-5 sm:p-6 shadow-xs border border-slate-200">
+          <div className="pb-3 border-b border-slate-100 mb-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+            <div>
+              <h3 className="text-base font-bold text-slate-900">
+                Pola Musim Puncak Aktivitas Pendaftaran (Seasonality Heatmap)
+              </h3>
+              <p className="text-xs text-slate-500 mt-0.5">
+                Identifikasi periode puncak pendaftaran pertukaran pemuda (Summer Peak & Winter Peak).
+              </p>
+            </div>
+            <div className="flex items-center gap-2">
+              <span className="text-[10px] font-bold text-[#037EF3] bg-blue-50 border border-blue-200 px-2.5 py-1 rounded-lg">
+                Summer Peak: Mei–Juli
+              </span>
+              <span className="text-[10px] font-bold text-[#0A2540] bg-slate-100 border border-slate-300 px-2.5 py-1 rounded-lg">
+                Winter Peak: Nov–Jan
+              </span>
+            </div>
+          </div>
+
+          <div className="overflow-x-auto">
+            <table className="w-full text-center text-xs border-collapse">
+              <thead>
+                <tr className="border-b border-slate-200">
+                  <th className="py-2.5 px-3 text-left font-bold text-slate-700 bg-slate-50 rounded-l-lg">Tahun</th>
+                  {monthNames.map((m, idx) => (
+                    <th key={idx} className="py-2.5 px-2 font-bold text-slate-600 bg-slate-50">{m}</th>
+                  ))}
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-slate-100">
+                {matrixYears.map((yr) => (
+                  <tr key={yr} className="hover:bg-slate-50/50">
+                    <td className="py-2.5 px-3 text-left font-black text-slate-900">{yr}</td>
+                    {Array.from({ length: 12 }, (_, i) => i + 1).map((mNum) => {
+                      const cell = seasonalityMatrix.find(s => s.year === yr && s.month === mNum);
+                      const val = cell ? cell.total_apps : 0;
+                      return (
+                        <td key={mNum} className="p-1">
+                          <div
+                            className={`py-2 px-1 rounded-lg transition-all ${getHeatmapColor(val)}`}
+                            title={`Tahun ${yr}, Bulan ${monthNames[mNum - 1]}: ${formatNumber(val)} Pendaftar`}
+                          >
+                            {val > 0 ? formatNumber(val) : '-'}
+                          </div>
+                        </td>
+                      );
+                    })}
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+
+          <div className="pt-4 border-t border-slate-100 mt-4 flex flex-col sm:flex-row items-center justify-between text-xs text-slate-500 gap-2">
+            <span>Gradasi warna menunjukkan konsentrasi intensitas pendaftar pada bulan tersebut.</span>
+            <div className="flex items-center gap-2">
+              <span className="text-[10px] text-slate-400">Rendah</span>
+              <div className="flex gap-1">
+                <span className="w-3.5 h-3.5 rounded bg-blue-50 border border-blue-200"></span>
+                <span className="w-3.5 h-3.5 rounded bg-[#BFDBFE]"></span>
+                <span className="w-3.5 h-3.5 rounded bg-[#60A5FA]"></span>
+                <span className="w-3.5 h-3.5 rounded bg-[#037EF3]"></span>
+              </div>
+              <span className="text-[10px] text-slate-700 font-bold">Puncak</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* Baris 4: Pertumbuhan Tahunan Produk & Komposisi Durasi (Visualisasi Inti 3 - Berdampingan) */}
       <section className="grid grid-cols-1 lg:grid-cols-12 gap-5">
         {/* Kolom Kiri (Lebar 7/12): Clustered Column Pertumbuhan Tahunan */}
         <div className="lg:col-span-7 bg-white rounded-2xl p-5 sm:p-6 shadow-xs border border-slate-200 flex flex-col justify-between">
@@ -340,7 +415,15 @@ export default function ApplicationTrends({ data, isLoading }) {
                 <CartesianGrid strokeDasharray="3 3" stroke="#F1F5F9" vertical={false} />
                 <XAxis dataKey="year" tick={{ fill: '#334155', fontSize: 12, fontWeight: 'bold' }} axisLine={{ stroke: '#CBD5E1' }} tickLine={false} />
                 <YAxis tick={{ fill: '#64748B', fontSize: 11 }} axisLine={false} tickLine={false} />
-                <Tooltip formatter={(val, name) => [formatNumber(val) + ' Pendaftar', name]} contentStyle={{ backgroundColor: '#FFFFFF', borderRadius: '12px', border: '1px solid #E2E8F0', fontSize: '12px' }} />
+                <Tooltip
+                  formatter={(val, name) => [formatNumber(val) + ' Pendaftar', name]}
+                  contentStyle={{
+                    backgroundColor: '#FFFFFF',
+                    borderRadius: '12px',
+                    border: '1px solid #E2E8F0',
+                    fontSize: '12px'
+                  }}
+                />
                 <Legend wrapperStyle={{ fontSize: '11px', paddingTop: '8px' }} />
                 <Bar dataKey="GTa" name="Global Talent (GTa)" fill="#0A8EA0" radius={[4, 4, 0, 0]}>
                   <LabelList dataKey="GTa" position="top" style={{ fontSize: '9px', fill: '#0A8EA0', fontWeight: 'bold' }} />
@@ -411,78 +494,6 @@ export default function ApplicationTrends({ data, isLoading }) {
 
           <div className="pt-3 border-t border-slate-100 text-xs text-slate-500">
             <span>Durasi: Short-term (&lt; 12 minggu), Long-term (&gt;= 12 minggu).</span>
-          </div>
-        </div>
-      </section>
-
-      {/* =========================================================================
-          BARIS 4: MATRIX HEATMAP SEASONALITY (LEBAR PENUH 12/12)
-      ========================================================================= */}
-      <section className="bg-white rounded-2xl p-5 sm:p-6 shadow-xs border border-slate-200">
-        <div className="pb-3 border-b border-slate-100 mb-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
-          <div>
-            <h3 className="text-base font-bold text-slate-900">
-              Pola Musim Puncak Aktivitas Pendaftaran (Seasonality Heatmap)
-            </h3>
-            <p className="text-xs text-slate-500 mt-0.5">
-              Identifikasi periode puncak pendaftaran pertukaran pemuda (Summer Peak & Winter Peak).
-            </p>
-          </div>
-          <div className="flex items-center gap-2">
-            <span className="text-[10px] font-bold text-blue-700 bg-blue-50 border border-blue-200 px-2.5 py-1 rounded-lg">
-              Summer Peak: Mei–Juli
-            </span>
-            <span className="text-[10px] font-bold text-indigo-700 bg-indigo-50 border border-indigo-200 px-2.5 py-1 rounded-lg">
-              Winter Peak: Nov–Jan
-            </span>
-          </div>
-        </div>
-
-        <div className="overflow-x-auto">
-          <table className="w-full text-center text-xs border-collapse">
-            <thead>
-              <tr className="border-b border-slate-200">
-                <th className="py-2.5 px-3 text-left font-bold text-slate-700 bg-slate-50 rounded-l-lg">Tahun</th>
-                {monthNames.map((m, idx) => (
-                  <th key={idx} className="py-2.5 px-2 font-bold text-slate-600 bg-slate-50">{m}</th>
-                ))}
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-slate-100">
-              {matrixYears.map((yr) => (
-                <tr key={yr} className="hover:bg-slate-50/50">
-                  <td className="py-2.5 px-3 text-left font-black text-slate-900">{yr}</td>
-                  {Array.from({ length: 12 }, (_, i) => i + 1).map((mNum) => {
-                    const cell = seasonalityMatrix.find(s => s.year === yr && s.month === mNum);
-                    const val = cell ? cell.total_apps : 0;
-                    return (
-                      <td key={mNum} className="p-1">
-                        <div
-                          className={`py-2 px-1 rounded-lg transition-all ${getHeatmapColor(val)}`}
-                          title={`Tahun ${yr}, Bulan ${monthNames[mNum - 1]}: ${formatNumber(val)} Pendaftar`}
-                        >
-                          {val > 0 ? formatNumber(val) : '-'}
-                        </div>
-                      </td>
-                    );
-                  })}
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-
-        <div className="pt-4 border-t border-slate-100 mt-4 flex flex-col sm:flex-row items-center justify-between text-xs text-slate-500 gap-2">
-          <span>Gradasi warna menunjukkan konsentrasi intensitas pendaftar pada bulan tersebut.</span>
-          <div className="flex items-center gap-2">
-            <span className="text-[10px] text-slate-400">Rendah</span>
-            <div className="flex gap-1">
-              <span className="w-3.5 h-3.5 rounded bg-blue-50 border border-blue-200"></span>
-              <span className="w-3.5 h-3.5 rounded bg-blue-200"></span>
-              <span className="w-3.5 h-3.5 rounded bg-blue-400"></span>
-              <span className="w-3.5 h-3.5 rounded bg-[#037EF3]"></span>
-            </div>
-            <span className="text-[10px] text-slate-700 font-bold">Puncak</span>
           </div>
         </div>
       </section>
