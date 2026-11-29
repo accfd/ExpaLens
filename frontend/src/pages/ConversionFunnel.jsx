@@ -18,7 +18,9 @@ import {
   LabelList,
   ScatterChart,
   Scatter,
-  ZAxis
+  ZAxis,
+  ReferenceLine,
+  Cell
 } from 'recharts';
 
 const formatNumber = (num) => {
@@ -45,6 +47,16 @@ export default function ConversionFunnel({ data, isLoading }) {
   const avgProcessingDays = data?.avg_processing_days || [];
   const rejectionStages = data?.rejection_stages || [];
   const countrySpeedScatter = data?.country_speed_scatter || [];
+
+  const avgDaysOverall = countrySpeedScatter.length > 0
+    ? countrySpeedScatter.reduce((sum, c) => sum + (Number(c.avg_days_to_accept) || 0), 0) / countrySpeedScatter.length
+    : 30;
+  const topCountryNames = new Set(
+    [...countrySpeedScatter]
+      .sort((a, b) => (b.total_apps || 0) - (a.total_apps || 0))
+      .slice(0, 8)
+      .map((c) => c.country)
+  );
 
   return (
     <div className="space-y-6">
@@ -135,7 +147,7 @@ export default function ConversionFunnel({ data, isLoading }) {
               Tahap Terjadinya Penolakan Peserta
             </h3>
             <p className="text-xs text-slate-500 mt-0.5">
-              Sebaran penolakan: Pre-Accepted, Post-Accepted, Post-Approved.
+              Sebaran penolakan peserta pada tahap seleksi awal (Pre-Accepted) dan pasca-penerimaan (Post-Accepted).
             </p>
           </div>
 
@@ -144,52 +156,70 @@ export default function ConversionFunnel({ data, isLoading }) {
               <BarChart data={rejectionStages} margin={{ top: 20, right: 20, left: 0, bottom: 0 }}>
                 <CartesianGrid strokeDasharray="3 3" stroke="#F1F5F9" vertical={false} />
                 <XAxis dataKey="product_name" tick={{ fill: '#334155', fontSize: 12, fontWeight: 'bold' }} axisLine={{ stroke: '#CBD5E1' }} tickLine={false} />
-                <YAxis tick={{ fill: '#64748B', fontSize: 11 }} axisLine={false} tickLine={false} />
+                <YAxis tickFormatter={(val) => formatNumber(val)} tick={{ fill: '#64748B', fontSize: 11 }} axisLine={false} tickLine={false} />
                 <Tooltip formatter={(val, name) => [formatNumber(val) + ' Kasus', name]} contentStyle={{ backgroundColor: '#FFFFFF', borderRadius: '12px', border: '1px solid #E2E8F0', fontSize: '12px' }} />
                 <Legend wrapperStyle={{ fontSize: '11px', paddingTop: '8px' }} />
-                <Bar dataKey="pre_accepted" name="Sebelum Diterima" stackId="a" fill="#EF4444" />
-                <Bar dataKey="post_accepted" name="Setelah Diterima" stackId="a" fill="#F59E0B" />
-                <Bar dataKey="post_approved" name="Setelah Disetujui" stackId="a" fill="#3B82F6" radius={[4, 4, 0, 0]} />
+                <Bar dataKey="pre_accepted" name="Pre-Accepted (Sebelum Diterima)" stackId="a" fill="#EF4444" />
+                <Bar dataKey="post_accepted" name="Post-Accepted (Setelah Diterima)" stackId="a" fill="#F59E0B" radius={[4, 4, 0, 0]} />
               </BarChart>
             </ResponsiveContainer>
           </div>
 
           <div className="pt-3 border-t border-slate-100 text-xs text-slate-500">
-            <span>Mayoritas penolakan terjadi di fase awal seleksi berkas.</span>
+            <span>Mayoritas penolakan terjadi pada tahap Pre-Accepted (seleksi berkas dan wawancara awal).</span>
           </div>
         </div>
       </section>
 
       {/* BARIS 3: SCATTER CHART KECEPATAN NEGARA TUJUAN */}
       <section className="bg-white rounded-2xl p-6 shadow-xs border border-slate-200">
-        <div className="pb-3 border-b border-slate-100 mb-4">
-          <h3 className="text-base font-bold text-slate-900">
-            Kecepatan Proses Seleksi vs Volume Pendaftaran Antar-Negara Mitra
-          </h3>
-          <p className="text-xs text-slate-500 mt-0.5">
-            Sumbu X: Jumlah Pendaftar | Sumbu Y: Rata-rata Hari ke Accepted | Ukuran: Volume Aplikasi
-          </p>
+        <div className="pb-3 border-b border-slate-100 mb-4 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <div>
+            <h3 className="text-base font-bold text-slate-900">
+              Kecepatan Proses Seleksi vs Volume Pendaftaran Antar-Negara Mitra
+            </h3>
+            <p className="text-xs text-slate-500 mt-0.5">
+              Semakin ke kanan berarti peminat semakin ramai; semakin ke bawah berarti waktu respons mitra semakin cepat.
+            </p>
+          </div>
+          <div className="flex items-center gap-3 text-[11px] font-semibold text-slate-600 shrink-0">
+            <span className="flex items-center gap-1.5"><span className="w-2.5 h-2.5 rounded-full bg-[#10B981]"></span>Cepat (&le; 30 Hari)</span>
+            <span className="flex items-center gap-1.5"><span className="w-2.5 h-2.5 rounded-full bg-[#037EF3]"></span>Sedang (31–60 Hari)</span>
+            <span className="flex items-center gap-1.5"><span className="w-2.5 h-2.5 rounded-full bg-[#EF4444]"></span>Lambat (&gt; 60 Hari)</span>
+          </div>
         </div>
 
-        <div className="h-80 w-full mt-2">
+        <div className="h-96 w-full mt-2">
           <ResponsiveContainer width="100%" height="100%">
-            <ScatterChart margin={{ top: 20, right: 20, bottom: 20, left: 10 }}>
+            <ScatterChart margin={{ top: 20, right: 32, bottom: 28, left: 16 }}>
               <CartesianGrid strokeDasharray="3 3" stroke="#F1F5F9" />
               <XAxis
                 type="number"
                 dataKey="total_apps"
                 name="Total Pendaftar"
+                tickFormatter={(val) => formatNumber(val)}
                 tick={{ fill: '#64748B', fontSize: 11 }}
-                label={{ value: 'Total Pendaftar (Volume)', position: 'insideBottom', offset: -10, fill: '#475569', fontSize: 11 }}
+                label={{ value: 'Total Pendaftar (Volume)', position: 'insideBottom', offset: -14, fill: '#475569', fontSize: 11 }}
               />
               <YAxis
                 type="number"
                 dataKey="avg_days_to_accept"
                 name="Rata-rata Hari"
                 tick={{ fill: '#64748B', fontSize: 11 }}
-                label={{ value: 'Hari ke Accepted (Kecepatan)', angle: -90, position: 'insideLeft', fill: '#475569', fontSize: 11 }}
+                label={{ value: 'Rata-rata Hari ke Accepted', angle: -90, position: 'insideLeft', offset: 0, fill: '#475569', fontSize: 11 }}
               />
-              <ZAxis type="number" dataKey="total_apps" range={[60, 400]} />
+              <ZAxis type="number" dataKey="total_apps" range={[80, 420]} />
+              <ReferenceLine
+                y={avgDaysOverall}
+                stroke="#94A3B8"
+                strokeDasharray="4 4"
+                label={{
+                  value: `Rata-rata: ${avgDaysOverall.toFixed(1).replace('.', ',')} Hari`,
+                  position: 'insideTopRight',
+                  fill: '#64748B',
+                  fontSize: 10
+                }}
+              />
               <Tooltip
                 cursor={{ strokeDasharray: '3 3' }}
                 content={({ active, payload }) => {
@@ -207,13 +237,25 @@ export default function ConversionFunnel({ data, isLoading }) {
                   return null;
                 }}
               />
-              <Scatter name="Negara Mitra" data={countrySpeedScatter} fill="#037EF3" />
+              <Scatter name="Negara Mitra" data={countrySpeedScatter} fill="#037EF3">
+                {countrySpeedScatter.map((entry, idx) => {
+                  const days = Number(entry.avg_days_to_accept) || 0;
+                  const color = days <= 30 ? '#10B981' : days <= 60 ? '#037EF3' : '#EF4444';
+                  return <Cell key={`cell-${idx}`} fill={color} fillOpacity={0.85} />;
+                })}
+                <LabelList
+                  dataKey="country"
+                  position="top"
+                  formatter={(name) => (topCountryNames.has(name) ? name : '')}
+                  style={{ fontSize: '10px', fill: '#334155', fontWeight: 'bold' }}
+                />
+              </Scatter>
             </ScatterChart>
           </ResponsiveContainer>
         </div>
 
         <div className="pt-3 border-t border-slate-100 flex items-center justify-between text-xs text-slate-500">
-          <span>Negara di kuadran kiri bawah mencatatkan waktu proses tercepat dengan efisiensi tinggi.</span>
+          <span>Negara di area kanan bawah merupakan mitra paling ideal (volume pendaftar tinggi dengan waktu seleksi di bawah rata-rata).</span>
         </div>
       </section>
     </div>
