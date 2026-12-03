@@ -1,6 +1,7 @@
 """
 Backend Database Connector for ExpaLens FastAPI
 Direct connection to PostgreSQL data mart: aiesec_dw
+Supports Transaction Fact Table (one row per application status event)
 Provides complete data queries for all 5 BI pages
 """
 
@@ -24,60 +25,115 @@ def get_db_engine():
         db_url = f"postgresql+psycopg2://{DB_USER}@{DB_HOST}:{DB_PORT}/{DB_NAME}"
     return create_engine(db_url, pool_pre_ping=True)
 
-def _build_filter_clause(years=None, products=None, statuses=None, regions=None, countries=None, host_lcs=None, exclude_zero_year=True):
-    conditions = []
+def _build_app_cte(years=None, products=None, statuses=None, regions=None, countries=None, host_lcs=None, exclude_zero_year=True):
+    """
+    Membangun CTE `app_filtered` dari fact_exchange_application (grain: 1 baris = 1 event status)
+    agar setiap pengajuan (`application_record_id`) dapat dihitung secara akurat tanpa double-counting.
+    """
+    pre_conditions = []
+    post_conditions = []
     params = {}
-    ALL_YEARS = {2021, 2022, 2023, 2024, 2025}
-    
-    if exclude_zero_year:
-        if not years or set(years) == ALL_YEARS:
-            conditions.append("d.year BETWEEN 2021 AND 2025")
-        else:
-            placeholders = [f":y_{i}" for i in range(len(years))]
-            conditions.append(f"d.year IN ({', '.join(placeholders)})")
-            for i, y in enumerate(years):
-                params[f"y_{i}"] = int(y)
-    else:
-        if years and set(years) != ALL_YEARS:
-            placeholders = [f":y_{i}" for i in range(len(years))]
-            conditions.append(f"d.year IN ({', '.join(placeholders)})")
-            for i, y in enumerate(years):
-                params[f"y_{i}"] = int(y)
-            
+
     ALL_PRODUCTS = {"GV (New)", "GTa", "GTe"}
     if products and set(products) != ALL_PRODUCTS:
         placeholders = [f":p_{i}" for i in range(len(products))]
-        conditions.append(f"p.product_name IN ({', '.join(placeholders)})")
+        pre_conditions.append(f"p.product_name IN ({', '.join(placeholders)})")
         for i, p in enumerate(products):
             params[f"p_{i}"] = str(p)
-            
-    ALL_STATUSES = {"accepted", "approved", "finished", "rejected"}
-    if statuses and set(statuses) != ALL_STATUSES:
-        placeholders = [f":s_{i}" for i in range(len(statuses))]
-        conditions.append(f"st.status_name IN ({', '.join(placeholders)})")
-        for i, s in enumerate(statuses):
-            params[f"s_{i}"] = str(s)
-            
+
     if regions:
         placeholders = [f":reg_{i}" for i in range(len(regions))]
-        conditions.append(f"h.host_region IN ({', '.join(placeholders)})")
+        pre_conditions.append(f"h.host_region IN ({', '.join(placeholders)})")
         for i, reg in enumerate(regions):
             params[f"reg_{i}"] = str(reg)
 
     if countries:
         placeholders = [f":mc_{i}" for i in range(len(countries))]
-        conditions.append(f"h.host_mc IN ({', '.join(placeholders)})")
+        pre_conditions.append(f"h.host_mc IN ({', '.join(placeholders)})")
         for i, mc in enumerate(countries):
             params[f"mc_{i}"] = str(mc)
 
     if host_lcs:
         placeholders = [f":lc_{i}" for i in range(len(host_lcs))]
-        conditions.append(f"h.host_lc IN ({', '.join(placeholders)})")
+        pre_conditions.append(f"h.host_lc IN ({', '.join(placeholders)})")
         for i, lc in enumerate(host_lcs):
             params[f"lc_{i}"] = str(lc)
-            
-    where_sql = ("WHERE " + " AND ".join(conditions)) if conditions else ""
-    return where_sql, params
+
+    ALL_YEARS = {2021, 2022, 2023, 2024, 2025}
+    if exclude_zero_year:
+        if not years or set(years) == ALL_YEARS:
+            post_conditions.append("d.year BETWEEN 2021 AND 2025")
+        else:
+            placeholders = [f":y_{i}" for i in range(len(years))]
+            post_conditions.append(f"d.year IN ({', '.join(placeholders)})")
+            for i, y in enumerate(years):
+                params[f"y_{i}"] = int(y)
+    else:
+        if years and set(years) != ALL_YEARS:
+            placeholders = [f":y_{i}" for i in range(len(years))]
+            post_conditions.append(f"d.year IN ({', '.join(placeholders)})")
+            for i, y in enumerate(years):
+                params[f"y_{i}"] = int(y)
+
+    ALL_STATUSES = {"accepted", "approved", "finished", "rejected"}
+    if statuses and set(statuses) != ALL_STATUSES:
+        placeholders = [f":s_{i}" for i in range(len(statuses))]
+        post_conditions.append(f"s.final_status IN ({', '.join(placeholders)})")
+        for i, st in enumerate(statuses):
+            params[f"s_{i}"] = str(st)
+
+    pre_where = ("WHERE " + " AND ".join(pre_conditions)) if pre_conditions else ""
+    post_where = ("WHERE " + " AND ".join(post_conditions)) if post_conditions else ""
+
+    cte_sql = f"""
+    WITH app_summary AS (
+        SELECT
+            f.application_record_id,
+            MIN(p.product_name) AS product_name,
+            MIN(p.duration_type) AS duration_type,
+            MIN(h.host_mc) AS host_mc,
+            MIN(h.host_region) AS host_region,
+            MIN(h.host_lc) AS host_lc,
+            MIN(CASE WHEN st.status_name = 'applied' THEN f.date_id END) AS applied_date_id,
+            MAX(CASE WHEN st.status_name = 'accepted' THEN 1 ELSE 0 END) AS has_accepted,
+            MAX(CASE WHEN st.status_name = 'approved' THEN 1 ELSE 0 END) AS has_approved,
+            MAX(CASE WHEN st.status_name = 'realized' THEN 1 ELSE 0 END) AS has_realized,
+            MAX(CASE WHEN st.status_name = 'finished' THEN 1 ELSE 0 END) AS has_finished,
+            MAX(CASE WHEN st.status_name = 'rejected' THEN 1 ELSE 0 END) AS has_rejected,
+            CASE
+                WHEN MAX(CASE WHEN st.status_name = 'rejected' THEN 1 ELSE 0 END) = 1 THEN 'rejected'
+                WHEN MAX(CASE WHEN st.status_name = 'finished' THEN 1 ELSE 0 END) = 1 THEN 'finished'
+                WHEN MAX(CASE WHEN st.status_name = 'realized' THEN 1 ELSE 0 END) = 1 THEN 'realized'
+                WHEN MAX(CASE WHEN st.status_name = 'approved' THEN 1 ELSE 0 END) = 1 THEN 'approved'
+                ELSE 'accepted'
+            END AS final_status,
+            MAX(CASE WHEN st.status_name = 'rejected' THEN st.rejection_stage END) AS rejection_stage,
+            COALESCE(MAX(CASE WHEN st.status_name = 'rejected' THEN f.reason_id END), MIN(f.reason_id)) AS reason_id,
+            MAX(CASE WHEN st.status_name = 'accepted' THEN f.days_from_prev_stage END) AS days_to_accept,
+            MAX(CASE WHEN st.status_name = 'approved' THEN f.days_from_prev_stage END) AS days_to_approve,
+            MAX(CASE WHEN st.status_name = 'realized' THEN f.days_from_prev_stage END) AS days_to_realize,
+            MAX(CASE WHEN st.status_name = 'finished' THEN f.days_from_prev_stage END) AS days_to_finish,
+            MAX(CASE WHEN st.status_name = 'rejected' THEN f.days_from_applied END) AS days_to_reject
+        FROM fact_exchange_application f
+        JOIN dim_product p ON f.product_id = p.product_id
+        JOIN dim_host h ON f.host_id = h.host_id
+        JOIN dim_status st ON f.status_id = st.status_id
+        {pre_where}
+        GROUP BY f.application_record_id
+    ),
+    app_filtered AS (
+        SELECT
+            s.*,
+            d.year,
+            d.month,
+            d.month_name,
+            d.full_date
+        FROM app_summary s
+        JOIN dim_date d ON s.applied_date_id = d.date_id
+        {post_where}
+    )
+    """
+    return cte_sql, params
 
 def get_filter_options():
     engine = get_db_engine()
@@ -108,54 +164,42 @@ def get_filter_options():
 # ==============================================================================
 def get_overview_data(years=None, products=None, statuses=None, regions=None, countries=None, host_lcs=None):
     engine = get_db_engine()
-    where_sql, params = _build_filter_clause(years, products, statuses, regions, countries, host_lcs)
+    cte_sql, params = _build_app_cte(years, products, statuses, regions, countries, host_lcs)
     
     q_kpi = f"""
+    {cte_sql}
     SELECT 
-        COUNT(f.apl_id) as total_applications,
-        COALESCE(SUM(CASE WHEN f.is_accepted = 1 OR f.is_approved = 1 OR f.is_realized = 1 OR f.is_finished = 1 THEN 1 ELSE 0 END), 0) as total_accepted,
-        COALESCE(SUM(CASE WHEN f.is_approved = 1 OR f.is_realized = 1 OR f.is_finished = 1 THEN 1 ELSE 0 END), 0) as total_approved,
-        COALESCE(SUM(CASE WHEN f.is_realized = 1 OR f.is_finished = 1 THEN 1 ELSE 0 END), 0) as total_realized,
-        COALESCE(SUM(f.is_finished), 0) as total_finished,
-        COALESCE(SUM(f.is_rejected), 0) as total_rejected,
-        AVG(f.days_to_accept) as avg_days_to_accept
-    FROM fact_exchange_application f
-    JOIN dim_date d ON f.applied_date_id = d.date_id
-    JOIN dim_product p ON f.product_id = p.product_id
-    JOIN dim_host h ON f.host_id = h.host_id
-    JOIN dim_status st ON f.status_id = st.status_id
-    {where_sql};
+        COUNT(a.application_record_id) as total_applications,
+        COALESCE(SUM(CASE WHEN a.has_accepted = 1 OR a.has_approved = 1 OR a.has_realized = 1 OR a.has_finished = 1 THEN 1 ELSE 0 END), 0) as total_accepted,
+        COALESCE(SUM(CASE WHEN a.has_approved = 1 OR a.has_realized = 1 OR a.has_finished = 1 THEN 1 ELSE 0 END), 0) as total_approved,
+        COALESCE(SUM(CASE WHEN a.has_realized = 1 OR a.has_finished = 1 THEN 1 ELSE 0 END), 0) as total_realized,
+        COALESCE(SUM(a.has_finished), 0) as total_finished,
+        COALESCE(SUM(a.has_rejected), 0) as total_rejected,
+        AVG(a.days_to_accept) as avg_days_to_accept
+    FROM app_filtered a;
     """
     
     q_product = f"""
+    {cte_sql}
     SELECT 
-        p.product_name,
-        COUNT(f.apl_id) as total_apps
-    FROM fact_exchange_application f
-    JOIN dim_date d ON f.applied_date_id = d.date_id
-    JOIN dim_product p ON f.product_id = p.product_id
-    JOIN dim_host h ON f.host_id = h.host_id
-    JOIN dim_status st ON f.status_id = st.status_id
-    {where_sql}
-    GROUP BY p.product_name
+        a.product_name,
+        COUNT(a.application_record_id) as total_apps
+    FROM app_filtered a
+    GROUP BY a.product_name
     ORDER BY total_apps DESC;
     """
     
     q_achieve = f"""
+    {cte_sql}
     SELECT 
-        p.product_name,
-        COALESCE(SUM(CASE WHEN f.is_accepted = 1 OR f.is_approved = 1 OR f.is_realized = 1 OR f.is_finished = 1 THEN 1 ELSE 0 END), 0) as accepted,
-        COALESCE(SUM(CASE WHEN f.is_approved = 1 OR f.is_realized = 1 OR f.is_finished = 1 THEN 1 ELSE 0 END), 0) as approved,
-        COALESCE(SUM(CASE WHEN f.is_realized = 1 OR f.is_finished = 1 THEN 1 ELSE 0 END), 0) as realized,
-        COALESCE(SUM(f.is_finished), 0) as finished
-    FROM fact_exchange_application f
-    JOIN dim_date d ON f.applied_date_id = d.date_id
-    JOIN dim_product p ON f.product_id = p.product_id
-    JOIN dim_host h ON f.host_id = h.host_id
-    JOIN dim_status st ON f.status_id = st.status_id
-    {where_sql}
-    GROUP BY p.product_name
-    ORDER BY p.product_name;
+        a.product_name,
+        COALESCE(SUM(CASE WHEN a.has_accepted = 1 OR a.has_approved = 1 OR a.has_realized = 1 OR a.has_finished = 1 THEN 1 ELSE 0 END), 0) as accepted,
+        COALESCE(SUM(CASE WHEN a.has_approved = 1 OR a.has_realized = 1 OR a.has_finished = 1 THEN 1 ELSE 0 END), 0) as approved,
+        COALESCE(SUM(CASE WHEN a.has_realized = 1 OR a.has_finished = 1 THEN 1 ELSE 0 END), 0) as realized,
+        COALESCE(SUM(a.has_finished), 0) as finished
+    FROM app_filtered a
+    GROUP BY a.product_name
+    ORDER BY a.product_name;
     """
     
     with engine.connect() as conn:
@@ -186,20 +230,16 @@ def get_overview_data(years=None, products=None, statuses=None, regions=None, co
 
 def get_yoy_growth(years=None, products=None, statuses=None, regions=None, countries=None, host_lcs=None):
     engine = get_db_engine()
-    where_sql, params = _build_filter_clause(None, products, statuses, regions, countries, host_lcs, exclude_zero_year=True)
+    cte_sql, params = _build_app_cte(None, products, statuses, regions, countries, host_lcs, exclude_zero_year=True)
     
     q = f"""
+    {cte_sql}
     SELECT 
-        d.year,
-        COUNT(f.apl_id) as total_apps
-    FROM fact_exchange_application f
-    JOIN dim_date d ON f.applied_date_id = d.date_id
-    JOIN dim_product p ON f.product_id = p.product_id
-    JOIN dim_host h ON f.host_id = h.host_id
-    JOIN dim_status st ON f.status_id = st.status_id
-    {where_sql}
-    GROUP BY d.year
-    ORDER BY d.year ASC;
+        a.year,
+        COUNT(a.application_record_id) as total_apps
+    FROM app_filtered a
+    GROUP BY a.year
+    ORDER BY a.year ASC;
     """
     with engine.connect() as conn:
         df = pd.read_sql_query(text(q), con=conn, params=params)
@@ -229,59 +269,47 @@ def get_yoy_growth(years=None, products=None, statuses=None, regions=None, count
 # ==============================================================================
 def get_trends_data(years=None, products=None, statuses=None, regions=None, countries=None, host_lcs=None):
     engine = get_db_engine()
-    where_sql, params = _build_filter_clause(years, products, statuses, regions, countries, host_lcs, exclude_zero_year=True)
+    cte_sql, params = _build_app_cte(years, products, statuses, regions, countries, host_lcs, exclude_zero_year=True)
     
     # 1. Monthly trend & Status dynamics
     q_monthly = f"""
+    {cte_sql}
     SELECT 
-        d.year,
-        d.month,
-        d.month_name,
-        TO_CHAR(d.full_date, 'YYYY-MM') as year_month,
-        COUNT(f.apl_id) as total_apps,
-        COALESCE(SUM(f.is_accepted), 0) as accepted,
-        COALESCE(SUM(f.is_finished), 0) as finished,
-        COALESCE(SUM(f.is_rejected), 0) as rejected
-    FROM fact_exchange_application f
-    JOIN dim_date d ON f.applied_date_id = d.date_id
-    JOIN dim_product p ON f.product_id = p.product_id
-    JOIN dim_host h ON f.host_id = h.host_id
-    JOIN dim_status st ON f.status_id = st.status_id
-    {where_sql}
-    GROUP BY d.year, d.month, d.month_name, TO_CHAR(d.full_date, 'YYYY-MM')
-    ORDER BY d.year ASC, d.month ASC;
+        a.year,
+        a.month,
+        a.month_name,
+        TO_CHAR(a.full_date, 'YYYY-MM') as year_month,
+        COUNT(a.application_record_id) as total_apps,
+        COALESCE(SUM(a.has_accepted), 0) as accepted,
+        COALESCE(SUM(a.has_finished), 0) as finished,
+        COALESCE(SUM(a.has_rejected), 0) as rejected
+    FROM app_filtered a
+    GROUP BY a.year, a.month, a.month_name, TO_CHAR(a.full_date, 'YYYY-MM')
+    ORDER BY a.year ASC, a.month ASC;
     """
     
     # 2. Product yearly volume
     q_product_yearly = f"""
+    {cte_sql}
     SELECT 
-        d.year,
-        p.product_name,
-        COUNT(f.apl_id) as total_apps
-    FROM fact_exchange_application f
-    JOIN dim_date d ON f.applied_date_id = d.date_id
-    JOIN dim_product p ON f.product_id = p.product_id
-    JOIN dim_host h ON f.host_id = h.host_id
-    JOIN dim_status st ON f.status_id = st.status_id
-    {where_sql}
-    GROUP BY d.year, p.product_name
-    ORDER BY d.year ASC, p.product_name;
+        a.year,
+        a.product_name,
+        COUNT(a.application_record_id) as total_apps
+    FROM app_filtered a
+    GROUP BY a.year, a.product_name
+    ORDER BY a.year ASC, a.product_name;
     """
     
     # 3. Preference method & duration
     q_pref = f"""
+    {cte_sql}
     SELECT 
-        p.product_name,
-        p.duration_type,
-        COUNT(f.apl_id) as total_apps
-    FROM fact_exchange_application f
-    JOIN dim_date d ON f.applied_date_id = d.date_id
-    JOIN dim_product p ON f.product_id = p.product_id
-    JOIN dim_host h ON f.host_id = h.host_id
-    JOIN dim_status st ON f.status_id = st.status_id
-    {where_sql}
-    GROUP BY p.product_name, p.duration_type
-    ORDER BY p.product_name;
+        a.product_name,
+        a.duration_type,
+        COUNT(a.application_record_id) as total_apps
+    FROM app_filtered a
+    GROUP BY a.product_name, a.duration_type
+    ORDER BY a.product_name;
     """
     
     with engine.connect() as conn:
@@ -333,74 +361,58 @@ def get_trends_data(years=None, products=None, statuses=None, regions=None, coun
 # ==============================================================================
 def get_funnel_data(years=None, products=None, statuses=None, regions=None, countries=None, host_lcs=None):
     engine = get_db_engine()
-    where_sql, params = _build_filter_clause(years, products, statuses, regions, countries, host_lcs)
+    cte_sql, params = _build_app_cte(years, products, statuses, regions, countries, host_lcs)
     
     # 1. Total counts for funnel steps
     q_steps = f"""
+    {cte_sql}
     SELECT 
-        COUNT(f.apl_id) as applied,
-        COALESCE(SUM(CASE WHEN f.is_accepted = 1 OR f.is_approved = 1 OR f.is_realized = 1 OR f.is_finished = 1 THEN 1 ELSE 0 END), 0) as accepted,
-        COALESCE(SUM(CASE WHEN f.is_approved = 1 OR f.is_realized = 1 OR f.is_finished = 1 THEN 1 ELSE 0 END), 0) as approved,
-        COALESCE(SUM(CASE WHEN f.is_realized = 1 OR f.is_finished = 1 THEN 1 ELSE 0 END), 0) as realized,
-        COALESCE(SUM(f.is_finished), 0) as finished
-    FROM fact_exchange_application f
-    JOIN dim_date d ON f.applied_date_id = d.date_id
-    JOIN dim_product p ON f.product_id = p.product_id
-    JOIN dim_host h ON f.host_id = h.host_id
-    JOIN dim_status st ON f.status_id = st.status_id
-    {where_sql};
+        COUNT(a.application_record_id) as applied,
+        COALESCE(SUM(CASE WHEN a.has_accepted = 1 OR a.has_approved = 1 OR a.has_realized = 1 OR a.has_finished = 1 THEN 1 ELSE 0 END), 0) as accepted,
+        COALESCE(SUM(CASE WHEN a.has_approved = 1 OR a.has_realized = 1 OR a.has_finished = 1 THEN 1 ELSE 0 END), 0) as approved,
+        COALESCE(SUM(CASE WHEN a.has_realized = 1 OR a.has_finished = 1 THEN 1 ELSE 0 END), 0) as realized,
+        COALESCE(SUM(a.has_finished), 0) as finished
+    FROM app_filtered a;
     """
     
     # 2. Avg processing days per product
     q_days = f"""
+    {cte_sql}
     SELECT 
-        p.product_name,
-        ROUND(AVG(f.days_to_accept)::numeric, 1) as days_to_accept,
-        ROUND(AVG(f.days_to_approve)::numeric, 1) as days_to_approve,
-        ROUND(AVG(f.days_to_realize)::numeric, 1) as days_to_realize,
-        ROUND(AVG(f.days_to_finish)::numeric, 1) as days_to_finish
-    FROM fact_exchange_application f
-    JOIN dim_date d ON f.applied_date_id = d.date_id
-    JOIN dim_product p ON f.product_id = p.product_id
-    JOIN dim_host h ON f.host_id = h.host_id
-    JOIN dim_status st ON f.status_id = st.status_id
-    {where_sql}
-    GROUP BY p.product_name
-    ORDER BY p.product_name;
+        a.product_name,
+        ROUND(AVG(a.days_to_accept)::numeric, 1) as days_to_accept,
+        ROUND(AVG(a.days_to_approve)::numeric, 1) as days_to_approve,
+        ROUND(AVG(a.days_to_realize)::numeric, 1) as days_to_realize,
+        ROUND(AVG(a.days_to_finish)::numeric, 1) as days_to_finish
+    FROM app_filtered a
+    GROUP BY a.product_name
+    ORDER BY a.product_name;
     """
     
-    # 3. Rejection stage per product
+    # 3. Rejection stage per product (dari dim_status.rejection_stage)
     q_rej_stage = f"""
+    {cte_sql}
     SELECT 
-        p.product_name,
-        SUM(CASE WHEN f.is_rejected = 1 AND f.is_accepted = 0 THEN 1 ELSE 0 END) as pre_accepted,
-        SUM(CASE WHEN f.is_rejected = 1 AND f.is_accepted = 1 AND f.is_approved = 0 THEN 1 ELSE 0 END) as post_accepted,
-        SUM(CASE WHEN f.is_rejected = 1 AND f.is_approved = 1 THEN 1 ELSE 0 END) as post_approved
-    FROM fact_exchange_application f
-    JOIN dim_date d ON f.applied_date_id = d.date_id
-    JOIN dim_product p ON f.product_id = p.product_id
-    JOIN dim_host h ON f.host_id = h.host_id
-    JOIN dim_status st ON f.status_id = st.status_id
-    {where_sql}
-    GROUP BY p.product_name
-    ORDER BY p.product_name;
+        a.product_name,
+        COALESCE(SUM(CASE WHEN a.rejection_stage = 'Pre-Accepted' THEN 1 ELSE 0 END), 0) as pre_accepted,
+        COALESCE(SUM(CASE WHEN a.rejection_stage = 'Post-Accepted' THEN 1 ELSE 0 END), 0) as post_accepted,
+        COALESCE(SUM(CASE WHEN a.rejection_stage = 'Post-Approved' THEN 1 ELSE 0 END), 0) as post_approved
+    FROM app_filtered a
+    GROUP BY a.product_name
+    ORDER BY a.product_name;
     """
     
     # 4. Country speed scatter
     q_scatter = f"""
+    {cte_sql}
     SELECT 
-        h.host_mc as country,
-        h.host_region as region,
-        COUNT(f.apl_id) as total_apps,
-        ROUND(AVG(f.days_to_accept)::numeric, 1) as avg_days_to_accept
-    FROM fact_exchange_application f
-    JOIN dim_date d ON f.applied_date_id = d.date_id
-    JOIN dim_product p ON f.product_id = p.product_id
-    JOIN dim_host h ON f.host_id = h.host_id
-    JOIN dim_status st ON f.status_id = st.status_id
-    {where_sql}
-    GROUP BY h.host_mc, h.host_region
-    HAVING COUNT(f.apl_id) >= 10 AND AVG(f.days_to_accept) IS NOT NULL
+        a.host_mc as country,
+        a.host_region as region,
+        COUNT(a.application_record_id) as total_apps,
+        ROUND(AVG(a.days_to_accept)::numeric, 1) as avg_days_to_accept
+    FROM app_filtered a
+    GROUP BY a.host_mc, a.host_region
+    HAVING COUNT(a.application_record_id) >= 10 AND AVG(a.days_to_accept) IS NOT NULL
     ORDER BY total_apps DESC
     LIMIT 30;
     """
@@ -461,45 +473,37 @@ def get_funnel_data(years=None, products=None, statuses=None, regions=None, coun
 # ==============================================================================
 def get_destinations_data(years=None, products=None, statuses=None, regions=None, countries=None, host_lcs=None):
     engine = get_db_engine()
-    where_sql, params = _build_filter_clause(years, products, statuses, regions, countries, host_lcs)
+    cte_sql, params = _build_app_cte(years, products, statuses, regions, countries, host_lcs)
     
     # 1. Seluruh Negara Tujuan untuk Choropleth Map Dunia
     q_all_mc = f"""
+    {cte_sql}
     SELECT 
-        h.host_mc as country_name,
-        h.host_region as region,
-        COUNT(f.apl_id) as total_apps,
-        COALESCE(SUM(f.is_accepted), 0) as accepted,
-        COALESCE(SUM(f.is_approved), 0) as approved,
-        COALESCE(SUM(f.is_finished), 0) as finished,
-        ROUND((COALESCE(SUM(f.is_finished), 0)::numeric / NULLIF(COALESCE(SUM(f.is_accepted), 0), 0) * 100), 1) as finish_rate
-    FROM fact_exchange_application f
-    JOIN dim_date d ON f.applied_date_id = d.date_id
-    JOIN dim_product p ON f.product_id = p.product_id
-    JOIN dim_host h ON f.host_id = h.host_id
-    JOIN dim_status st ON f.status_id = st.status_id
-    {where_sql}
-    GROUP BY h.host_mc, h.host_region
+        a.host_mc as country_name,
+        a.host_region as region,
+        COUNT(a.application_record_id) as total_apps,
+        COALESCE(SUM(a.has_accepted), 0) as accepted,
+        COALESCE(SUM(a.has_approved), 0) as approved,
+        COALESCE(SUM(a.has_finished), 0) as finished,
+        ROUND((COALESCE(SUM(a.has_finished), 0)::numeric / NULLIF(COALESCE(SUM(a.has_accepted), 0), 0) * 100), 1) as finish_rate
+    FROM app_filtered a
+    GROUP BY a.host_mc, a.host_region
     ORDER BY total_apps DESC;
     """
     
     # 2. Host LC drilldown lengkap
     q_lc = f"""
+    {cte_sql}
     SELECT 
-        h.host_mc as country_name,
-        h.host_lc,
-        COUNT(f.apl_id) as total_apps,
-        COALESCE(SUM(f.is_accepted), 0) as accepted,
-        COALESCE(SUM(f.is_approved), 0) as approved,
-        COALESCE(SUM(f.is_finished), 0) as finished,
-        ROUND((COALESCE(SUM(f.is_finished), 0)::numeric / NULLIF(COALESCE(SUM(f.is_accepted), 0), 0) * 100), 1) as finish_rate
-    FROM fact_exchange_application f
-    JOIN dim_date d ON f.applied_date_id = d.date_id
-    JOIN dim_product p ON f.product_id = p.product_id
-    JOIN dim_host h ON f.host_id = h.host_id
-    JOIN dim_status st ON f.status_id = st.status_id
-    {where_sql}
-    GROUP BY h.host_mc, h.host_lc
+        a.host_mc as country_name,
+        a.host_lc,
+        COUNT(a.application_record_id) as total_apps,
+        COALESCE(SUM(a.has_accepted), 0) as accepted,
+        COALESCE(SUM(a.has_approved), 0) as approved,
+        COALESCE(SUM(a.has_finished), 0) as finished,
+        ROUND((COALESCE(SUM(a.has_finished), 0)::numeric / NULLIF(COALESCE(SUM(a.has_accepted), 0), 0) * 100), 1) as finish_rate
+    FROM app_filtered a
+    GROUP BY a.host_mc, a.host_lc
     ORDER BY total_apps DESC;
     """
     
@@ -589,24 +593,17 @@ def get_destinations_data(years=None, products=None, statuses=None, regions=None
 # ==============================================================================
 def get_rejections_data(years=None, products=None, statuses=None, regions=None, countries=None, host_lcs=None):
     engine = get_db_engine()
-    where_sql, params = _build_filter_clause(years, products, statuses, regions, countries, host_lcs)
-    
-    # Tambahkan filter di luar 'Not Rejected'
-    rej_filter = "r.reason_text != 'Not Rejected'"
-    where_rej = f"{where_sql} AND {rej_filter}" if where_sql else f"WHERE {rej_filter}"
+    cte_sql, params = _build_app_cte(years, products, statuses, regions, countries, host_lcs)
     
     # 1. Top Rejection Reasons
     q_top = f"""
+    {cte_sql}
     SELECT 
         r.reason_text,
-        COUNT(f.apl_id) as total_cases
-    FROM fact_exchange_application f
-    JOIN dim_date d ON f.applied_date_id = d.date_id
-    JOIN dim_product p ON f.product_id = p.product_id
-    JOIN dim_host h ON f.host_id = h.host_id
-    JOIN dim_status st ON f.status_id = st.status_id
-    JOIN dim_rejection_reason r ON f.reason_id = r.reason_id
-    {where_rej}
+        COUNT(a.application_record_id) as total_cases
+    FROM app_filtered a
+    JOIN dim_rejection_reason r ON a.reason_id = r.reason_id
+    WHERE r.reason_text != 'Not Rejected'
     GROUP BY r.reason_text
     ORDER BY total_cases DESC
     LIMIT 10;
@@ -614,34 +611,28 @@ def get_rejections_data(years=None, products=None, statuses=None, regions=None, 
     
     # 2. Reasons by Product
     q_prod = f"""
+    {cte_sql}
     SELECT 
         r.reason_text,
-        p.product_name,
-        COUNT(f.apl_id) as total_cases
-    FROM fact_exchange_application f
-    JOIN dim_date d ON f.applied_date_id = d.date_id
-    JOIN dim_product p ON f.product_id = p.product_id
-    JOIN dim_host h ON f.host_id = h.host_id
-    JOIN dim_status st ON f.status_id = st.status_id
-    JOIN dim_rejection_reason r ON f.reason_id = r.reason_id
-    {where_rej}
-    GROUP BY r.reason_text, p.product_name
+        a.product_name,
+        COUNT(a.application_record_id) as total_cases
+    FROM app_filtered a
+    JOIN dim_rejection_reason r ON a.reason_id = r.reason_id
+    WHERE r.reason_text != 'Not Rejected'
+    GROUP BY r.reason_text, a.product_name
     ORDER BY total_cases DESC;
     """
     
     # 3. Monthly Rejection Trend
     q_trend = f"""
+    {cte_sql}
     SELECT 
-        TO_CHAR(d.full_date, 'YYYY-MM') as year_month,
-        COUNT(f.apl_id) as rejected_cases
-    FROM fact_exchange_application f
-    JOIN dim_date d ON f.applied_date_id = d.date_id
-    JOIN dim_product p ON f.product_id = p.product_id
-    JOIN dim_host h ON f.host_id = h.host_id
-    JOIN dim_status st ON f.status_id = st.status_id
-    JOIN dim_rejection_reason r ON f.reason_id = r.reason_id
-    {where_rej}
-    GROUP BY TO_CHAR(d.full_date, 'YYYY-MM')
+        TO_CHAR(a.full_date, 'YYYY-MM') as year_month,
+        COUNT(a.application_record_id) as rejected_cases
+    FROM app_filtered a
+    JOIN dim_rejection_reason r ON a.reason_id = r.reason_id
+    WHERE r.reason_text != 'Not Rejected'
+    GROUP BY TO_CHAR(a.full_date, 'YYYY-MM')
     ORDER BY year_month ASC;
     """
     
