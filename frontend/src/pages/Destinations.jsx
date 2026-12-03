@@ -17,7 +17,10 @@ import {
   CheckCircle2,
   Users,
   Percent,
-  FilterX
+  FilterX,
+  ArrowUpDown,
+  ArrowUp,
+  ArrowDown
 } from 'lucide-react';
 import {
   BarChart,
@@ -45,15 +48,35 @@ export default function Destinations({ data, isLoading }) {
   const [searchTerm, setSearchTerm] = useState('');
   const [selectedCountry, setSelectedCountry] = useState(null);
   const [currentPage, setCurrentPage] = useState(1);
+  const [sortConfig, setSortConfig] = useState({ key: 'total_apps', direction: 'desc' });
   const itemsPerPage = 10;
 
   const choroplethMap = data?.choropleth_map || [];
   const topHostMcs = data?.top_host_mcs || [];
   const hostLcDrilldown = data?.host_lc_drilldown || [];
 
-  // Filter interaktif Host LC berdasarkan pencarian dan negara yang diklik di peta
+  const handleSort = (key, isText = false) => {
+    setSortConfig((prev) => {
+      if (prev.key === key) {
+        return { key, direction: prev.direction === 'asc' ? 'desc' : 'asc' };
+      }
+      return { key, direction: isText ? 'asc' : 'desc' };
+    });
+    setCurrentPage(1);
+  };
+
+  const renderSortIcon = (key) => {
+    if (sortConfig.key !== key) {
+      return <ArrowUpDown className="w-3 h-3 text-slate-400 shrink-0" />;
+    }
+    return sortConfig.direction === 'asc'
+      ? <ArrowUp className="w-3 h-3 text-[#037EF3] shrink-0" />
+      : <ArrowDown className="w-3 h-3 text-[#037EF3] shrink-0" />;
+  };
+
+  // Filter & Sorting interaktif Host LC berdasarkan pencarian, klik peta, dan urutan kolom
   const filteredLcs = useMemo(() => {
-    return hostLcDrilldown.filter(item => {
+    const filtered = hostLcDrilldown.filter(item => {
       const matchSearch =
         item.host_lc.toLowerCase().includes(searchTerm.toLowerCase()) ||
         item.country_name.toLowerCase().includes(searchTerm.toLowerCase());
@@ -64,7 +87,23 @@ export default function Destinations({ data, isLoading }) {
 
       return matchSearch && matchSelectedCountry;
     });
-  }, [hostLcDrilldown, searchTerm, selectedCountry]);
+
+    const sorted = [...filtered].sort((a, b) => {
+      const { key, direction } = sortConfig;
+      const valA = a[key];
+      const valB = b[key];
+
+      if (typeof valA === 'string' || typeof valB === 'string') {
+        const cmp = String(valA || '').localeCompare(String(valB || ''), 'id', { sensitivity: 'base' });
+        return direction === 'asc' ? cmp : -cmp;
+      }
+      const numA = Number(valA) || 0;
+      const numB = Number(valB) || 0;
+      return direction === 'asc' ? numA - numB : numB - numA;
+    });
+
+    return sorted;
+  }, [hostLcDrilldown, searchTerm, selectedCountry, sortConfig]);
 
   // Radius lingkaran proporsional terhadap logaritma volume pendaftar
   const getMarkerRadius = (totalApps) => {
@@ -348,33 +387,96 @@ export default function Destinations({ data, isLoading }) {
         <div className="overflow-x-auto">
           <table className="w-full text-left text-xs">
             <thead>
-              <tr className="bg-slate-50/80 text-slate-600 font-bold border-b border-slate-200">
-                <th className="py-3 px-3">Komite Lokal (Host LC)</th>
-                <th className="py-3 px-3">Negara Tujuan</th>
-                <th className="py-3 px-3 text-right">Pendaftar</th>
-                <th className="py-3 px-3 text-right">Accepted</th>
-                <th className="py-3 px-3 text-right">Approved</th>
-                <th className="py-3 px-3 text-right">Finished</th>
-                <th className="py-3 px-3 text-center">Finish Rate</th>
+              <tr className="bg-slate-50/80 text-slate-600 font-bold border-b border-slate-200 select-none">
+                <th onClick={() => handleSort('host_lc', true)} className="py-3 px-2.5 cursor-pointer hover:bg-slate-100 transition-colors">
+                  <div className="flex items-center gap-1">
+                    <span>Komite Lokal (Host LC)</span>
+                    {renderSortIcon('host_lc')}
+                  </div>
+                </th>
+                <th onClick={() => handleSort('country_name', true)} className="py-3 px-2.5 cursor-pointer hover:bg-slate-100 transition-colors">
+                  <div className="flex items-center gap-1">
+                    <span>Negara Tujuan</span>
+                    {renderSortIcon('country_name')}
+                  </div>
+                </th>
+                <th onClick={() => handleSort('total_apps')} className="py-3 px-2.5 cursor-pointer hover:bg-slate-100 transition-colors">
+                  <div className="flex items-center justify-end gap-1">
+                    <span>Applied</span>
+                    {renderSortIcon('total_apps')}
+                  </div>
+                </th>
+                <th onClick={() => handleSort('accepted')} className="py-3 px-2.5 cursor-pointer hover:bg-slate-100 transition-colors">
+                  <div className="flex items-center justify-end gap-1">
+                    <span>Accepted</span>
+                    {renderSortIcon('accepted')}
+                  </div>
+                </th>
+                <th onClick={() => handleSort('approved')} className="py-3 px-2.5 cursor-pointer hover:bg-slate-100 transition-colors">
+                  <div className="flex items-center justify-end gap-1">
+                    <span>Approved</span>
+                    {renderSortIcon('approved')}
+                  </div>
+                </th>
+                <th onClick={() => handleSort('realized')} className="py-3 px-2.5 cursor-pointer hover:bg-slate-100 transition-colors">
+                  <div className="flex items-center justify-end gap-1">
+                    <span>Realized</span>
+                    {renderSortIcon('realized')}
+                  </div>
+                </th>
+                <th onClick={() => handleSort('finished')} className="py-3 px-2.5 cursor-pointer hover:bg-slate-100 transition-colors">
+                  <div className="flex items-center justify-end gap-1">
+                    <span>Finished</span>
+                    {renderSortIcon('finished')}
+                  </div>
+                </th>
+                <th onClick={() => handleSort('rejected')} className="py-3 px-2.5 cursor-pointer hover:bg-slate-100 transition-colors">
+                  <div className="flex items-center justify-end gap-1">
+                    <span>Rejected</span>
+                    {renderSortIcon('rejected')}
+                  </div>
+                </th>
+                <th onClick={() => handleSort('rejection_rate')} className="py-3 px-2.5 cursor-pointer hover:bg-slate-100 transition-colors" title="Persentase penolakan terhadap total pendaftar (Rejected / Applied)">
+                  <div className="flex items-center justify-center gap-1">
+                    <span>% Ditolak</span>
+                    {renderSortIcon('rejection_rate')}
+                  </div>
+                </th>
+                <th onClick={() => handleSort('finish_rate')} className="py-3 px-2.5 cursor-pointer hover:bg-slate-100 transition-colors" title="Tingkat kelulusan pasca-kontrak (Finished / Approved)">
+                  <div className="flex items-center justify-center gap-1">
+                    <span>Finish Rate</span>
+                    {renderSortIcon('finish_rate')}
+                  </div>
+                </th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-100">
               {paginatedLcs.length > 0 ? (
                 paginatedLcs.map((lc, idx) => {
                   const rate = lc.finish_rate || 0;
+                  const rejRate = lc.rejection_rate || 0;
                   return (
                     <tr key={idx} className="hover:bg-blue-50/40 transition-colors">
-                      <td className="py-3 px-3 font-extrabold text-slate-900 max-w-[200px] truncate" title={lc.host_lc}>
+                      <td className="py-3 px-2.5 font-extrabold text-slate-900 max-w-[180px] truncate" title={lc.host_lc}>
                         {lc.host_lc}
                       </td>
-                      <td className="py-3 px-3 text-slate-600 font-semibold">{lc.country_name}</td>
-                      <td className="py-3 px-3 text-right font-black text-slate-900">{formatNumber(lc.total_apps)}</td>
-                      <td className="py-3 px-3 text-right font-bold text-[#037EF3]">{formatNumber(lc.accepted)}</td>
-                      <td className="py-3 px-3 text-right font-bold text-amber-600">{formatNumber(lc.approved)}</td>
-                      <td className="py-3 px-3 text-right font-bold text-emerald-600">{formatNumber(lc.finished)}</td>
-                      <td className="py-3 px-3">
+                      <td className="py-3 px-2.5 text-slate-600 font-semibold">{lc.country_name}</td>
+                      <td className="py-3 px-2.5 text-right font-black text-slate-900">{formatNumber(lc.total_apps)}</td>
+                      <td className="py-3 px-2.5 text-right font-bold text-[#037EF3]">{formatNumber(lc.accepted)}</td>
+                      <td className="py-3 px-2.5 text-right font-bold text-slate-700">{formatNumber(lc.approved)}</td>
+                      <td className="py-3 px-2.5 text-right font-bold text-amber-600">{formatNumber(lc.realized)}</td>
+                      <td className="py-3 px-2.5 text-right font-bold text-emerald-600">{formatNumber(lc.finished)}</td>
+                      <td className="py-3 px-2.5 text-right font-bold text-rose-600">{formatNumber(lc.rejected)}</td>
+                      <td className="py-3 px-2.5 text-center">
+                        <span className={`inline-block px-2 py-0.5 rounded-md text-[11px] font-extrabold ${
+                          rejRate >= 98 ? 'bg-rose-50 text-rose-700 border border-rose-200' : 'bg-slate-100 text-slate-700'
+                        }`}>
+                          {formatPercent(rejRate)}
+                        </span>
+                      </td>
+                      <td className="py-3 px-2.5">
                         <div className="flex items-center justify-center gap-2">
-                          <div className="w-16 bg-slate-100 rounded-full h-1.5 overflow-hidden">
+                          <div className="w-14 bg-slate-100 rounded-full h-1.5 overflow-hidden">
                             <div 
                               className={`h-full rounded-full ${rate >= 50 ? 'bg-emerald-500' : 'bg-blue-500'}`}
                               style={{ width: `${Math.min(rate, 100)}%` }}
@@ -390,7 +492,7 @@ export default function Destinations({ data, isLoading }) {
                 })
               ) : (
                 <tr>
-                  <td colSpan={7} className="py-8 text-center text-slate-400 font-semibold">
+                  <td colSpan={10} className="py-8 text-center text-slate-400 font-semibold">
                     Tidak ada komite lokal yang cocok dengan kriteria pencarian.
                   </td>
                 </tr>

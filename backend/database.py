@@ -208,9 +208,9 @@ def get_overview_data(years=None, products=None, statuses=None, regions=None, co
         df_achieve = pd.read_sql_query(text(q_achieve), con=conn, params=params)
         
     kpi_dict = df_kpi.iloc[0].to_dict() if not df_kpi.empty else {}
-    total_acc = kpi_dict.get("total_accepted", 0) or 0
+    total_app = kpi_dict.get("total_approved", 0) or 0
     total_fin = kpi_dict.get("total_finished", 0) or 0
-    finish_rate = round((total_fin / total_acc * 100), 1) if total_acc > 0 else 0.0
+    finish_rate = round((total_fin / total_app * 100), 1) if total_app > 0 else 0.0
     kpi_dict["finish_rate"] = finish_rate
     if kpi_dict.get("avg_days_to_accept") is not None:
         kpi_dict["avg_days_to_accept"] = round(float(kpi_dict["avg_days_to_accept"]), 1)
@@ -485,13 +485,13 @@ def get_destinations_data(years=None, products=None, statuses=None, regions=None
         COALESCE(SUM(a.has_accepted), 0) as accepted,
         COALESCE(SUM(a.has_approved), 0) as approved,
         COALESCE(SUM(a.has_finished), 0) as finished,
-        ROUND((COALESCE(SUM(a.has_finished), 0)::numeric / NULLIF(COALESCE(SUM(a.has_accepted), 0), 0) * 100), 1) as finish_rate
+        ROUND((COALESCE(SUM(a.has_finished), 0)::numeric / NULLIF(COALESCE(SUM(a.has_approved), 0), 0) * 100), 1) as finish_rate
     FROM app_filtered a
     GROUP BY a.host_mc, a.host_region
     ORDER BY total_apps DESC;
     """
     
-    # 2. Host LC drilldown lengkap
+    # 2. Host LC drilldown lengkap (6 status + Finish Rate + Rejection Rate)
     q_lc = f"""
     {cte_sql}
     SELECT 
@@ -500,8 +500,11 @@ def get_destinations_data(years=None, products=None, statuses=None, regions=None
         COUNT(a.application_record_id) as total_apps,
         COALESCE(SUM(a.has_accepted), 0) as accepted,
         COALESCE(SUM(a.has_approved), 0) as approved,
+        COALESCE(SUM(a.has_realized), 0) as realized,
         COALESCE(SUM(a.has_finished), 0) as finished,
-        ROUND((COALESCE(SUM(a.has_finished), 0)::numeric / NULLIF(COALESCE(SUM(a.has_accepted), 0), 0) * 100), 1) as finish_rate
+        COALESCE(SUM(a.has_rejected), 0) as rejected,
+        ROUND((COALESCE(SUM(a.has_finished), 0)::numeric / NULLIF(COALESCE(SUM(a.has_approved), 0), 0) * 100), 1) as finish_rate,
+        ROUND((COALESCE(SUM(a.has_rejected), 0)::numeric / NULLIF(COUNT(a.application_record_id), 0) * 100), 1) as rejection_rate
     FROM app_filtered a
     GROUP BY a.host_mc, a.host_lc
     ORDER BY total_apps DESC;
@@ -595,12 +598,15 @@ def get_rejections_data(years=None, products=None, statuses=None, regions=None, 
     engine = get_db_engine()
     cte_sql, params = _build_app_cte(years, products, statuses, regions, countries, host_lcs)
     
-    # 1. Top Rejection Reasons
+    # 1. Top Rejection Reasons (sekaligus rincian per program GTa, GTe, GV)
     q_top = f"""
     {cte_sql}
     SELECT 
         r.reason_text,
-        COUNT(a.application_record_id) as total_cases
+        COUNT(a.application_record_id) as total_cases,
+        COUNT(CASE WHEN a.product_name = 'GTa' THEN 1 END) as gta_cases,
+        COUNT(CASE WHEN a.product_name = 'GTe' THEN 1 END) as gte_cases,
+        COUNT(CASE WHEN a.product_name = 'GV (New)' THEN 1 END) as gv_cases
     FROM app_filtered a
     JOIN dim_rejection_reason r ON a.reason_id = r.reason_id
     WHERE r.reason_text != 'Not Rejected'
@@ -648,7 +654,10 @@ def get_rejections_data(years=None, products=None, statuses=None, regions=None, 
             "rank": rank,
             "reason_text": row["reason_text"],
             "total_cases": int(row["total_cases"]),
-            "percentage": round((row["total_cases"] / total_rej * 100), 1)
+            "gta_cases": int(row["gta_cases"]),
+            "gte_cases": int(row["gte_cases"]),
+            "gv_cases": int(row["gv_cases"]),
+            "percentage": round(float(row["total_cases"] / total_rej * 100), 1)
         })
         
     # Pivot reasons by product
