@@ -678,21 +678,49 @@ def get_rejections_data(years=None, products=None, statuses=None, regions=None, 
     top_pct = top_reasons[0]["percentage"] if top_reasons else 0.0
     
     RECOMMENDATION_CATALOG = {
-        "Company rejected profile": {
-            "title": "Standarisasi Kurasi Portofolio dan Uji Pra-Kualifikasi Kandidat",
-            "desc": "Sebagian besar penolakan berasal dari ketidaksesuaian profil dengan standar perusahaan mitra. Tim OGX disarankan menyelenggarakan sesi CV Clinic intensif, simulasi tes teknis, dan verifikasi portofolio sebelum pendaftaran dikirim ke Opportunity Portal."
+        "Partner is unresponsive": {
+            "title": "Penguatan Jalur Eskalasi IR dan Prioritas Mitra Responsif",
+            "desc": f"Sebesar {top_pct}% penolakan disebabkan oleh mitra luar negeri yang tidak merespons aplikasi. Tim OGX disarankan memprioritaskan kerja sama International Relations (IR) dengan komite mitra yang memiliki SLA respons cepat serta melakukan eskalasi rutin terhadap aplikasi yang menggantung lebih dari 7 hari."
         },
-        "EP uncontactable": {
-            "title": "Optimasi Kanal Respons Cepat dan Perjanjian Komitmen Awal",
-            "desc": "Banyak calon peserta sulit dihubungi pasca pendaftaran. Disarankan menggunakan saluran komunikasi langsung (WhatsApp/Telegram bot otomatisasi) dalam 1x24 jam pertama pendaftaran untuk memastikan nomor aktif dan komitmen pendaftar."
+        "Required citizenship not matching": {
+            "title": "Penyaringan Awal Persyaratan Kewarganegaraan dan Visa Negara Tujuan",
+            "desc": f"Sebesar {top_pct}% penolakan terjadi karena ketidaksesuaian persyaratan kewarganegaraan. Disarankan tim Customer Experience menyediakan daftar peluang yang terverifikasi ramah paspor Indonesia (visa-friendly) sebelum pelamar mengajukan aplikasi."
         },
-        "Language proficiency": {
-            "title": "Penyediaan Program Pelatihan Bahasa Asing dan Simulasi Wawancara",
-            "desc": "Kandidat mengalami kendala kefasihan bahasa kerja mitra. Disarankan membangun kerja sama pelatihan bahasa Inggris intensif atau verifikasi skor EF SET/IELTS sebelum merekomendasikan kandidat ke negara dengan persyaratan bahasa ketat."
+        "Position is filled": {
+            "title": "Pembaruan Daftar Lowongan Aktif dan Percepatan Pengiriman Aplikasi",
+            "desc": f"Sebesar {top_pct}% penolakan terjadi karena posisi proyek telah terisi. Disarankan melakukan kurasi mingguan terhadap lowongan yang masih terbuka serta mendorong pelamar melengkapi berkas lebih awal sebelum puncak rekrutmen."
         },
-        "Visa rejection": {
-            "title": "Penyusunan Panduan Terpadu Dokumen Imigrasi dan Pendampingan Visa",
-            "desc": "Kegagalan pada tahap akhir akibat kendala administratif visa. Disarankan membuat SOP verifikasi kelengkapan berkas konsuler minimal 45 hari sebelum estimasi tanggal keberangkatan."
+        "The background is not suitable": {
+            "title": "Penyelarasan Profil Jurusan dengan Deskripsi Peluang Mitra",
+            "desc": f"Sebesar {top_pct}% penolakan disebabkan latar belakang akademik yang kurang sesuai. Tim OGX perlu memperketat sesi konsultasi pencocokan jurusan (opportunity matching) sebelum kandidat melamar ke posisi teknis tertentu."
+        },
+        "Skills are not suitable": {
+            "title": "Kurasi Kompetensi Teknis dan Uji Pra-Kualifikasi Kandidat",
+            "desc": f"Sebesar {top_pct}% penolakan berasal dari ketidaksesuaian keahlian dengan standar mitra. Disarankan menyelenggarakan asesmen keterampilan awal dan memetakan lowongan sesuai tingkat kompetensi pelamar."
+        },
+        "Incomplete/low quality of CV/profile": {
+            "title": "Standarisasi CV Clinic dan Verifikasi Kelengkapan Profil EXPA",
+            "desc": f"Sebesar {top_pct}% penolakan dipicu oleh CV atau profil yang belum lengkap. Tim OGX disarankan mewajibkan sesi CV Clinic dan pemeriksaan kelengkapan profil EXPA sebelum pendaftaran dikirimkan."
+        },
+        "Poor language proficiency": {
+            "title": "Pelatihan Bahasa Asing dan Simulasi Wawancara Berbahasa Inggris",
+            "desc": f"Sebesar {top_pct}% penolakan disebabkan keterbatasan kemampuan bahasa. Disarankan mengadakan kelas persiapan wawancara bahasa Inggris atau verifikasi skor bahasa sebelum merekomendasikan kandidat ke mitra internasional."
+        },
+        "EP is unresponsive": {
+            "title": "Optimasi Kanal Respons Cepat dan Konfirmasi Komitmen Pelamar",
+            "desc": f"Sebesar {top_pct}% penolakan terjadi karena peserta tidak merespons tindak lanjut seleksi. Disarankan menerapkan konfirmasi komitmen melalui WhatsApp dalam 1x24 jam pertama setelah pendaftaran diajukan."
+        },
+        "Problem with the timeline or realization date": {
+            "title": "Sinkronisasi Jadwal Keberangkatan dengan Kalender Akademik Kampus",
+            "desc": f"Sebesar {top_pct}% penolakan disebabkan bentroknya jadwal pelaksanaan proyek. Disarankan memetakan lowongan yang selaras dengan periode libur semester Universitas Andalas sejak tahap awal pendaftaran."
+        },
+        "Lack of professional experience": {
+            "title": "Pemetaan Peluang Entry-Level dan Penguatan Portofolio Pengalaman",
+            "desc": f"Sebesar {top_pct}% penolakan disebabkan kurangnya pengalaman profesional. Tim OGX disarankan mengarahkan pelamar mahasiswa tingkat awal ke proyek entry-level serta membantu menyusun portofolio pengalaman organisasi atau proyek kuliah."
+        },
+        "Project is canceled": {
+            "title": "Diversifikasi Mitra Tujuan dan Rencana Pengalihan Proyek Alternatif",
+            "desc": f"Sebesar {top_pct}% penolakan disebabkan pembatalan proyek oleh pihak mitra. Disarankan menyiapkan daftar proyek cadangan dari komite mitra lain yang aktif agar pelamar dapat segera dialihkan tanpa mengulang proses dari awal."
         }
     }
     
