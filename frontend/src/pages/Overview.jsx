@@ -52,6 +52,7 @@ export default function Overview({ data, isLoading }) {
 
   const productBreakdown = data?.product_breakdown || [];
   const programPerformance = data?.achievements || [];
+  const yoy = data?.yoy || null;
 
   // Perhitungan lebar bar dinamis (Skala logaritmik proporsional terhadap volume aktual)
   // Menjamin jika jumlah peserta sama (misal Realized = 1.224 dan Finished = 1.224), maka lebarnya 100% SAMA PANJANG
@@ -156,10 +157,30 @@ export default function Overview({ data, isLoading }) {
             </div>
 
             <div className="mt-3">
-              <div className="text-4xl lg:text-5xl font-black tracking-tight text-white">
-                {formatNumber(totalApps)}
+              <div className="flex flex-wrap items-baseline gap-3">
+                <div className="text-4xl lg:text-5xl font-black tracking-tight text-white">
+                  {formatNumber(totalApps)}
+                </div>
+                {yoy && (
+                  <span
+                    className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-extrabold border ${
+                      yoy.is_positive
+                        ? 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30'
+                        : 'bg-rose-500/15 text-rose-300 border-rose-500/30'
+                    }`}
+                    title={`Pertumbuhan tahunan (YoY) ${yoy.current_year} dibanding ${yoy.prev_year}`}
+                  >
+                    <span>
+                      {yoy.yoy_pct > 0 ? '+' : ''}
+                      {Number(yoy.yoy_pct || 0).toFixed(1).replace('.', ',')}% YoY
+                    </span>
+                    <span className="text-[10px] font-semibold opacity-80">
+                      ({yoy.current_year} vs {yoy.prev_year})
+                    </span>
+                  </span>
+                )}
               </div>
-              <p className="text-xs text-slate-400 mt-1">
+              <p className="text-xs text-slate-400 mt-1.5">
                 Seluruh aplikasi pelamar pertukaran pemuda terdata pada sistem CRM Expa.
               </p>
             </div>
