@@ -83,14 +83,22 @@ export default function ApplicationTrends({ data, isLoading }) {
     ? (topProduct.total_apps / totalApplicants) * 100 
     : 0;
 
-  const totalShortTerm = preferenceMethod.reduce((sum, item) => sum + (item.short_term_count || 0), 0);
-  const totalLongTerm = preferenceMethod.reduce((sum, item) => sum + (item.long_term_count || 0), 0);
-  const totalDuration = totalShortTerm + totalLongTerm;
-  const isLongTermDominant = totalLongTerm >= totalShortTerm;
-  const dominantDurationName = isLongTermDominant ? 'Long-Term' : 'Short-Term';
-  const dominantDurationPct = totalDuration > 0 
-    ? ((isLongTermDominant ? totalLongTerm : totalShortTerm) / totalDuration) * 100 
-    : 0;
+  // Hitung Pertumbuhan Tahunan (YoY) dinamis dari data bulanan/tahunan aktif
+  const yearlyTotalsMap = monthlyTrend.reduce((acc, item) => {
+    const yr = Number(item.year);
+    if (yr) acc[yr] = (acc[yr] || 0) + (item.total_apps || 0);
+    return acc;
+  }, {});
+  const availableYears = Object.keys(yearlyTotalsMap).map(Number).sort((a, b) => a - b);
+  const yoyTargetYear = availableYears.includes(2024) && availableYears.length > 2
+    ? 2024
+    : (availableYears[availableYears.length - 1] || 2024);
+  const yoyPrevYear = yoyTargetYear - 1;
+  const yoyCurrVal = yearlyTotalsMap[yoyTargetYear] || 0;
+  const yoyPrevVal = yearlyTotalsMap[yoyPrevYear] || 0;
+  const hasYoyComparison = yoyPrevVal > 0;
+  const yoyGrowthPct = hasYoyComparison ? ((yoyCurrVal - yoyPrevVal) / yoyPrevVal) * 100 : null;
+  const isYoyPositive = yoyGrowthPct === null || yoyGrowthPct >= 0;
 
   // 2. Heatmap Matriks Seasonality
   const maxSeasonalityVal = seasonalityMatrix.reduce((max, cur) => Math.max(max, cur.total_apps || 0), 1);
@@ -198,32 +206,44 @@ export default function ApplicationTrends({ data, isLoading }) {
           </div>
         </div>
 
-        {/* Kartu 4: Preferensi Durasi Utama */}
+        {/* Kartu 4: Pertumbuhan Tahunan (YoY Growth) */}
         <div className="bg-white rounded-2xl p-4 sm:p-5 shadow-xs border border-slate-200 flex flex-col justify-between">
           <div className="flex items-center justify-between">
             <span className="text-[11px] font-bold text-slate-500 uppercase tracking-wide">
-              PREFERENSI DURASI UTAMA
+              PERTUMBUHAN TAHUNAN (YoY)
             </span>
-            <div className="w-8 h-8 rounded-lg bg-slate-100 text-[#0A2540] flex items-center justify-center">
-              <Clock className="w-4 h-4" />
+            <div className={`w-8 h-8 rounded-lg flex items-center justify-center ${
+              isYoyPositive ? 'bg-emerald-50 text-emerald-600' : 'bg-rose-50 text-rose-600'
+            }`}>
+              <TrendingUp className="w-4 h-4" />
             </div>
           </div>
           <div className="my-2">
-            <div className="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight">
-              {dominantDurationName}
+            <div className={`text-2xl sm:text-3xl font-black tracking-tight ${
+              !hasYoyComparison ? 'text-slate-700' : isYoyPositive ? 'text-emerald-600' : 'text-rose-600'
+            }`}>
+              {hasYoyComparison
+                ? `${yoyGrowthPct > 0 ? '+' : ''}${formatPercent(yoyGrowthPct)}`
+                : 'N/A'}
             </div>
             <p className="text-xs text-slate-500 mt-0.5">
-              {dominantDurationName === 'Short-Term'
-                ? 'Didorong Dominasi Program Kerelawanan (GV)'
-                : 'Didorong Dominasi Produk Profesional (GTa & GTe)'}
+              {hasYoyComparison
+                ? `Perbandingan Volume ${yoyTargetYear} vs ${yoyPrevYear}`
+                : 'Pilih minimal 2 tahun untuk pembanding YoY'}
             </p>
           </div>
           <div className="pt-2.5 border-t border-slate-100 flex items-center justify-between">
-            <span className="text-[10px] font-bold text-slate-700 bg-slate-100 px-2 py-0.5 rounded">
-              Mayoritas
+            <span className={`text-[10px] font-bold px-2 py-0.5 rounded ${
+              !hasYoyComparison
+                ? 'text-slate-600 bg-slate-100'
+                : isYoyPositive
+                  ? 'text-emerald-700 bg-emerald-50'
+                  : 'text-rose-700 bg-rose-50'
+            }`}>
+              {!hasYoyComparison ? 'Single Year' : isYoyPositive ? 'Tumbuh Positif' : 'Penurunan'}
             </span>
             <span className="text-xs font-semibold text-slate-500">
-              {formatPercent(dominantDurationPct)} Dominasi
+              {hasYoyComparison ? `${formatNumber(yoyCurrVal)} vs ${formatNumber(yoyPrevVal)}` : `Tahun ${yoyTargetYear}`}
             </span>
           </div>
         </div>
